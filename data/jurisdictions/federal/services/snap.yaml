@@ -8,16 +8,32 @@ agency_id: usda-fns
 service_type: benefit
 category: food-assistance
 description: |
-  SNAP provides nutrition benefits to supplement the food budget of
-  needy families so they can purchase healthy food.
+  SNAP gives people with low incomes money each month on a card
+  they can use to buy groceries.
+  States run SNAP under federal rules, so apply in the state where you live.
 application_url: https://www.fns.usda.gov/snap/state-directory
 source_urls:
+  - https://www.govinfo.gov/link/uscode/7/2015?link-type=html
+  - https://www.ecfr.gov/current/title-7/section-273.8
+  - https://www.ecfr.gov/current/title-7/section-273.9
   - https://www.fns.usda.gov/snap/recipient/eligibility
-last_verified: 2026-01-13
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The dollar asset limits change every October 1 (7 CFR 273.8(b)(1)).
+    FNS publishes them in its yearly cost-of-living memo, but fns.usda.gov
+    refuses automated fetches, so they were not read from the memo itself.
+    Secondary sources report $3,000 and $4,750 (elderly or disabled) for
+    FY2027; a person should confirm these at
+    https://www.fns.usda.gov/snap/allotment/cola and update this file.
+  - >-
+    7 CFR 273.24 still shows the time-limit exemptions from before
+    Pub. L. 119-21 (July 4, 2025). The work rule here follows the amended
+    statute, 7 U.S.C. 2015(o), which governs until the regulation catches up.
 
 ruleset:
   service_id: snap
-  effective_date: 2024-10-01
+  effective_date: 2025-07-04
   rules:
     - id: income-gross
       key: household_income_fpl
@@ -25,11 +41,13 @@ ruleset:
       value: 130
       unit: percent
       requirement: required
-      label: Gross Income
+      label: Gross income
       description: |
-        Gross monthly income must be at or below 130% of the
-        Federal Poverty Level for your household size.
-      source_url: https://www.fns.usda.gov/snap/recipient/eligibility
+        Your household's income before deductions must be at or below
+        130% of the federal poverty level for your household size.
+        Households with someone who is 60 or older or has a disability
+        skip this test and only need to meet the net income limit.
+      source_url: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(a)(1)
 
     - id: income-net
       key: household_net_income_fpl
@@ -37,31 +55,36 @@ ruleset:
       value: 100
       unit: percent
       requirement: required
-      label: Net Income
+      label: Net income
       description: |
-        Net monthly income (after deductions) must be at or below
-        100% of the Federal Poverty Level.
-      source_url: https://www.fns.usda.gov/snap/recipient/eligibility
+        Your household's income after allowed deductions (such as
+        housing costs and child care) must be at or below the federal
+        poverty level for your household size.
+      source_url: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(a)(2)
 
     - id: assets
       key: countable_assets
       operator: less_than_or_equal
-      value: 2750
+      value: 3000
       unit: dollars
       requirement: required
-      label: Asset Limit
+      label: Savings and other assets
       description: |
-        Countable resources must be $2,750 or less
-        ($4,250 if household includes elderly/disabled member).
-      source_url: https://www.fns.usda.gov/snap/recipient/eligibility
+        Money in the bank and other countable assets must be at or below
+        the federal limit, which is adjusted each October 1.
+        The limit is higher if someone in your household is 60 or older
+        or has a disability.
+        Your home and most retirement savings do not count.
+      source_url: https://www.ecfr.gov/current/title-7/section-273.8#p-273.8(b)
 
     - id: residency
       key: residency
       operator: equals
       value: US
       requirement: required
-      label: U.S. Residency
-      description: Must reside in the United States.
+      label: Live in the U.S.
+      description: You must live in the United States.
+      source_url: https://www.govinfo.gov/link/uscode/7/2015?link-type=html
 
     - id: citizenship
       key: citizenship_status
@@ -69,42 +92,54 @@ ruleset:
       values:
         - us_citizen
         - us_national
-        - qualified_alien
+        - lawful_permanent_resident
+        - cuban_haitian_entrant
+        - cofa_resident
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen, U.S. national, or qualified alien.
-      source_url: https://www.fns.usda.gov/snap/eligibility/citizen/non-citizen-policy
+        You must be a U.S. citizen or national, a lawful permanent resident
+        (green card holder), a Cuban or Haitian entrant, or a citizen of a
+        Compact of Free Association country living lawfully in the U.S.
+        Other household members can still get SNAP even if you cannot.
+      source_url: https://www.govinfo.gov/link/uscode/7/2015?link-type=html
 
     - id: work-requirements
       key: age
       operator: between
       min: 18
-      max: 49
+      max: 65
       requirement: required
-      label: Work Requirements
+      label: Work requirement for adults 18 to 65
       description: |
-        Able-bodied adults without dependents (ABAWDs) aged 18-49
-        must meet work requirements unless exempt.
+        If you are 18 to 65 and none of the exceptions below apply,
+        you can get SNAP for only 3 months in 3 years unless you work
+        (paid or unpaid) or join a work program at least 20 hours a week.
+      source_url: https://www.govinfo.gov/link/uscode/7/2015?link-type=html
       conditions:
         - id: work-hours
           key: work_hours_per_week
           operator: greater_than_or_equal
           value: 20
-          description: Work at least 20 hours per week
+          description: Work or join a work program at least 20 hours a week
       any_of:
-        - id: exempt-disabled
+        - id: exempt-unfit-for-work
           key: has_disability
           operator: equals
           value: true
-          description: Has a disability
-        - id: exempt-dependent
-          key: has_dependent_child
+          description: A medical provider says you can't work
+        - id: exempt-child-under-14
+          key: has_child_under_14
           operator: equals
           value: true
-          description: Cares for a dependent child
+          description: You care for a child under 14 in your household
         - id: exempt-pregnant
           key: is_pregnant
           operator: equals
           value: true
-          description: Is pregnant
+          description: You are pregnant
+        - id: exempt-indian
+          key: is_american_indian
+          operator: equals
+          value: true
+          description: You are an Indian, Urban Indian or California Indian as defined in federal law
