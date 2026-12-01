@@ -2,8 +2,6 @@
 
 This document outlines the vision, rationale, and planning instructions for an open source project to encode government service eligibility rules in a transparent, contributable, and machine-readable way.
 
-**Target domain:** eligibilityrules.org
-
 ## Vision
 
 A public, open source database of eligibility rules for government services—federal, state, and local—that anyone can browse, contribute to, and build upon.
