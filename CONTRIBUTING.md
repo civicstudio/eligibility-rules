@@ -78,14 +78,23 @@ rules:
       Human-readable explanation.
     source_url: https://...     # Specific source for this rule
 
-    # Nested conditions (AND logic)
+    # Who the rule is about (AND logic). When any is false, the rule
+    # doesn't apply to this person: it neither passes nor fails.
+    applies_when:
+      - id: age-18-to-64
+        key: age
+        operator: between
+        min: 18
+        max: 64
+
+    # Further tests checked only after the main test passes (AND logic)
     conditions:
       - id: sub-condition
         key: some_attribute
         operator: equals
         value: true
 
-    # Alternative conditions (OR logic)
+    # Exceptions: the rule passes if the main test fails but any one of these is true (OR logic)
     any_of:
       - id: alt-1
         key: has_disability
@@ -98,6 +107,11 @@ rules:
         value: true
         description: Cares for dependent child
 ```
+
+**Which one to use.**
+A rule that only covers some people (a work rule for ages 18 to 64, an income limit just for children) uses `applies_when`.
+Don't use `conditions` for that: `conditions` only runs after the main test passes, so someone outside the group would fail the rule instead of skipping it.
+`npm test` runs scenario tests in `scripts/test-engine.js`; add a case when you add a rule like this.
 
 ### Operators
 
@@ -126,7 +140,7 @@ Use these standardized keys when possible:
 | `household_income_fpl` | number | Household income as % of FPL |
 | `household_income` | number | Household income in dollars |
 | `countable_assets` | number | Countable resources in dollars |
-| `citizenship_status` | string | us_citizen, us_national, lawful_permanent_resident, cuban_haitian_entrant, cofa_resident, etc. |
+| `citizenship_status` | string | us_citizen, us_national, lawful_permanent_resident, cuban_haitian_entrant, cofa_resident, qualified_alien, lawfully_present_noncitizen, lawfully_residing_child, undocumented, etc. |
 | `state_residency` | string | State abbreviation (CA, TX, etc.) |
 | `county_residency` | string | County name |
 | `has_disability` | boolean | Has qualifying disability |

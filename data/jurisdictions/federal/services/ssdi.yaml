@@ -8,68 +8,98 @@ agency_id: ssa
 service_type: benefit
 category: disability
 description: |
-  SSDI pays benefits to you and certain family members if you are
-  "insured," meaning you worked long enough and paid Social Security taxes.
+  SSDI pays monthly benefits to you, and to some family members, if a disability keeps you from working.
+  You must have worked long enough, and recently enough, in jobs where you paid Social Security taxes.
+  After 24 months of SSDI you also get Medicare.
 application_url: https://www.ssa.gov/benefits/disability/
 source_urls:
-  - https://www.ssa.gov/benefits/disability/qualify.html
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/423?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/414?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/416?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/402?link-type=html
+  - https://www.ecfr.gov/current/title-20/section-404.130
+  - https://www.ecfr.gov/current/title-20/section-404.143
+  - https://www.ecfr.gov/current/title-20/section-404.310
+  - https://www.ecfr.gov/current/title-20/section-404.1505
+  - https://www.ecfr.gov/current/title-20/section-404.1574
+  - https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The 2027 earnings limits ($1,770 a month, or $2,950 if you are blind)
+    and the 2027 amount for one work credit ($1,970) come from SSA's
+    Federal Register notice of October 26, 2026. ssa.gov refused automated
+    requests (403), so https://www.ssa.gov/oact/cola/sga.html,
+    https://www.ssa.gov/oact/cola/QC.html and
+    https://www.ssa.gov/benefits/disability/qualify.html were not read.
+    A person can confirm the figures there. Through December 2026 the
+    limits are $1,690 and $2,830, and one credit takes $1,890.
+  - >-
+    The recent-work rule here uses the test for people 31 and older
+    (20 credits in the last 40 quarters). Younger workers need fewer
+    credits, and blind workers are exempt; the rule cannot express that,
+    so it is in the description. Check 42 U.S.C. 423(c)(1)(B).
 
 ruleset:
   service_id: ssdi
-  effective_date: 2024-01-01
+  effective_date: 2027-01-01
   rules:
     - id: disability-definition
       key: has_ssa_disability
       operator: equals
       value: true
       requirement: required
-      label: Disability Determination
+      label: A disability that keeps you from working
       description: |
-        Must have a medical condition that meets SSA's strict
-        definition of disability and is expected to last at least
-        12 months or result in death.
-      source_url: https://www.ssa.gov/benefits/disability/qualify.html
+        You must have a physical or mental condition that keeps you from doing any substantial work.
+        It must be expected to last at least 12 months or end in death.
+        Social Security looks at whether you can do your past work, or any other work, given your age, education and experience.
+      source_url: https://www.govinfo.gov/link/uscode/42/423?link-type=html
 
     - id: work-credits-recent
       key: recent_work_credits
       operator: greater_than_or_equal
       value: 20
       requirement: required
-      label: Recent Work Credits
+      label: Recent work
       description: |
-        Must have earned enough recent work credits
-        (generally 20 credits in the last 10 years).
-      source_url: https://www.ssa.gov/benefits/disability/qualify.html
+        If you are 31 or older, you need 20 work credits in the 10 years (40 quarters) before your disability began.
+        If you are younger, you need credits in half the quarters since you turned 21, and at least 6.
+        If you are blind, you do not need recent work, only enough work overall.
+        In 2027 you earn one credit for each $1,970 you make, up to 4 a year.
+      source_url: https://www.ecfr.gov/current/title-20/section-404.130
 
     - id: work-credits-duration
       key: lifetime_work_credits
       operator: greater_than_or_equal
       value: 6
       requirement: required
-      label: Duration of Work
+      label: Enough work overall
       description: |
-        Must meet duration of work requirements based on age
-        at disability onset.
+        You need at least one work credit for each year after you turned 21 and before you became disabled.
+        Everyone needs at least 6 credits, and no one needs more than 40.
+      source_url: https://www.govinfo.gov/link/uscode/42/414?link-type=html
 
     - id: not-working-sga
       key: monthly_earnings
-      operator: less_than
-      value: 1550
+      operator: less_than_or_equal
+      value: 1770
       unit: dollars
       requirement: required
-      label: Substantial Gainful Activity
+      label: Earnings from work
       description: |
-        Cannot be engaged in substantial gainful activity
-        (earning more than $1,550/month in 2025, or $2,590 if blind).
-      source_url: https://www.ssa.gov/oact/cola/sga.html
+        If you are working, you must earn no more than $1,770 a month in 2027, or $2,950 if you are blind.
+        Through December 2026 the limits are $1,690 and $2,830.
+        If your disability means you need help to work, costs you pay for it, such as attendant care or medical equipment, can be subtracted from your earnings.
+      source_url: https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027
 
     - id: age-limit
       key: age
       operator: less_than
       value: 67
       requirement: required
-      label: Under Full Retirement Age
+      label: Under full retirement age
       description: |
-        Must be under full retirement age (SSDI converts to
-        retirement benefits at full retirement age).
+        You must be under your full retirement age, which is 67 for anyone born in 1960 or later.
+        At full retirement age your SSDI turns into a Social Security retirement benefit.
+      source_url: https://www.ecfr.gov/current/title-20/section-404.310#p-404.310(c)

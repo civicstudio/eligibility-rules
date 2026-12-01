@@ -1,0 +1,35 @@
+name: Check service freshness
+
+# Fails when a service hasn't been verified in over a year or has a rule
+# without a source. Runs monthly and on pull requests that touch the data;
+# it doesn't gate deploys.
+on:
+  schedule:
+    - cron: "0 15 1 * *"
+  pull_request:
+    paths:
+      - "data/**"
+      - "scripts/check-freshness.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check freshness
+        run: npm run check:freshness

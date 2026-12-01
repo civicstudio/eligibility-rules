@@ -43,6 +43,7 @@ Follow the YAML format and operators in [CONTRIBUTING.md](../CONTRIBUTING.md).
   - Say what counts and what doesn't ("Your home and most retirement savings do not count").
   - Name exceptions where they apply, instead of leaving people to infer them.
   - Leave out the legal citations; the `source_url` carries them.
+- When a rule covers only some people (an age range, children, pregnant people), put who it covers in `applies_when`, and put exceptions in `any_of`. See "Which one to use" in CONTRIBUTING.md.
 - Set `effective_date` on the ruleset to the date the newest encoded rule took effect.
 
 ## 4. Record what you checked
@@ -54,7 +55,8 @@ Follow the YAML format and operators in [CONTRIBUTING.md](../CONTRIBUTING.md).
 ## 5. Check and submit
 
 ```bash
-npm run validate
+npm test
+npm run check:freshness
 npm run build:css && bundle exec jekyll build
 ```
 

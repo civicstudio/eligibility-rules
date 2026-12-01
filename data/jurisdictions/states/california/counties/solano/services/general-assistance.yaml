@@ -8,86 +8,202 @@ agency_id: solano-hhss
 service_type: benefit
 category: income-support
 description: |
-  General Assistance provides temporary cash aid to indigent adults
-  who are not eligible for other aid programs. County-funded program
-  of last resort.
-application_url: https://www.solanocounty.com/depts/hss/benefits/
+  General Assistance gives short-term cash aid and job help to adults
+  in Solano County who have no children and can't get other cash aid,
+  such as CalWORKs.
+  The cash is a loan, and you must pay it back.
+  The county also helps people with disabilities apply for SSI.
+application_url: https://www.solanocounty.gov/government/health-social-services-hss/employment-eligibility/cash-aid/general-assistance
 source_urls:
-  - https://www.solanocounty.com/depts/hss/
-last_verified: 2026-01-13
+  - https://www.cdss.ca.gov/general-assistance
+  - https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+  - https://content.solanocounty.gov/sites/default/files/2026-11/04_GA_Application_EN.pdf
+  - https://www.solanocounty.gov/government/health-social-services-hss/employment-eligibility/cash-aid/general-assistance
+  - https://www.solanocounty.gov/government/health-social-services-hss/employment-eligibility/cash-aid
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The $413 income and property limit comes from the county's "General
+    Assistance Basic Information Guide" dated August 15, 2023, the newest
+    county document found that states a figure. The Board of Supervisors
+    sets the grant in its General Assistance Minute Order (last found
+    revised March 12, 2019, agenda item 19-176), which was not found
+    online. A person should confirm the current maximum grant with
+    Solano County Employment & Eligibility at 1-800-400-6001 or in the
+    newest Minute Order on solano.legistar.com.
+  - >-
+    The $413 figure is for a single person. The guide does not give
+    limits for married couples.
+  - >-
+    The county's legal duty to aid indigent adults is California Welfare
+    and Institutions Code section 17000. leginfo.legislature.ca.gov
+    refused automated requests, so the statute was not read for this
+    check; the CDSS General Assistance page was used for the state
+    framework instead.
+  - >-
+    The October 2026 application asks about the CalWORKs 60-month limit,
+    CalWORKs drug-felony denials, CalWORKs sanctions and fleeing felons.
+    The county pages do not say how these affect GA eligibility, so they
+    are not encoded as rules. Check with the county before relying on
+    this list being complete.
+  - >-
+    The 2023 guide bars "sponsored persons living in the US for less than
+    3 years"; the 2022 guide said "those living in the country for less
+    than three years", and the 2026 application asks every applicant
+    whether they have been in the U.S. less than 3 years. The rule here
+    follows the newer 2023 wording. Ask the county whether the 3-year bar
+    applies to all recent arrivals or only to sponsored immigrants.
 
 ruleset:
   service_id: solano-general-assistance
-  effective_date: 2024-01-01
+  effective_date: 2023-08-15
   rules:
     - id: not-eligible-other
       key: eligible_for_other_aid
       operator: equals
       value: false
       requirement: required
-      label: No Other Aid
+      label: No other cash aid
       description: |
-        Must not be eligible for any other state or federal
-        cash assistance program (CalWORKs, SSI, etc.).
+        GA is for people who can't get other cash aid.
+        If you qualify for CalWORKs, SSI or another cash aid program, you must use that program instead.
+        If you have a disability, you may have to apply for SSI and show proof that you applied.
+      source_url: https://www.solanocounty.gov/government/health-social-services-hss/employment-eligibility/cash-aid/general-assistance
 
     - id: residency
       key: county_residency
       operator: equals
       value: solano
       requirement: required
-      label: Solano County Residency
-      description: Must be a resident of Solano County.
-
-    - id: income
-      key: monthly_income
-      operator: less_than
-      value: 350
-      unit: dollars
-      requirement: required
-      label: Income Limit
+      label: Live in Solano County
       description: |
-        Monthly income must be below county General Assistance
-        grant level (approximately $350/month).
-
-    - id: assets
-      key: countable_assets
-      operator: less_than_or_equal
-      value: 100
-      unit: dollars
-      requirement: required
-      label: Asset Limit
-      description: Countable resources must be $100 or less.
-
-    - id: employable
-      key: is_employable
-      operator: equals
-      value: true
-      requirement: required
-      label: Employability
-      description: |
-        Must be willing to seek employment or participate in
-        workfare, unless disabled or unemployable.
-      any_of:
-        - id: seeking-work
-          key: actively_seeking_work
-          operator: equals
-          value: true
-          description: Actively seeking employment
-        - id: in-workfare
-          key: participating_in_workfare
-          operator: equals
-          value: true
-          description: Participating in workfare program
-        - id: unemployable
-          key: has_verified_disability
-          operator: equals
-          value: true
-          description: Verified unemployable disability
+        You must live in Solano County, plan to stay, and show proof of where you live.
+        If you live outside the county for more than 30 days, you can no longer get GA.
+        Parolees must be legally allowed to live in Solano County.
+        Solano County GA does not have a separate program for people who are homeless.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
 
     - id: age
       key: age
       operator: greater_than_or_equal
       value: 18
       requirement: required
-      label: Adult
-      description: Must be 18 years or older.
+      label: Adult without children
+      description: |
+        You must be 18 or older.
+        You can also qualify if you are younger than 18 and emancipated, married now or before, or on active military duty.
+        GA is meant for adults without children; families with children apply for CalWORKs.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+      any_of:
+        - id: is-adult
+          key: age
+          operator: greater_than_or_equal
+          value: 18
+          description: You are 18 or older
+        - id: emancipated
+          key: is_emancipated_minor
+          operator: equals
+          value: true
+          description: You are an emancipated minor, including by order of a Superior Court
+        - id: married
+          key: has_been_married
+          operator: equals
+          value: true
+          description: You have entered a valid marriage, even if you are no longer married
+        - id: active-duty
+          key: is_active_duty_military
+          operator: equals
+          value: true
+          description: You are on active duty in any branch of the armed forces
+
+    - id: income
+      key: monthly_income
+      operator: less_than_or_equal
+      value: 413
+      unit: dollars
+      requirement: required
+      label: Income limit
+      description: |
+        If you are single, your countable income must be $413 a month or less.
+        This is the county's maximum GA grant.
+        Count money from all sources, such as wages, unemployment, child support, Social Security and cash gifts.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+
+    - id: assets
+      key: countable_assets
+      operator: less_than_or_equal
+      value: 413
+      unit: dollars
+      requirement: required
+      label: Savings and property
+      description: |
+        The value of what you own that counts must be no more than the maximum grant, $413.
+        The first $25 in cash, bank accounts, stocks or bonds does not count.
+        Your home, or a mobile home, RV or motor home you live in full time, does not count, but the county places a lien on your home to secure the loan.
+        One car, life insurance with a cash value under $1,000, retirement funds you can't reach, tools for your trade, clothing, household goods, medical equipment, heirlooms and one burial plot per person also do not count.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+
+    - id: employable-time-limit
+      key: months_received_ga_last_12
+      operator: less_than
+      value: 3
+      unit: months
+      requirement: required
+      label: 3-month limit if you can work
+      description: |
+        If you are able to work, you can get GA for only 3 months in any 12 months.
+        If you already used those 3 months, in Solano or another county, you can't get GA until the 12 months pass.
+        This limit does not apply if a doctor verifies that you are totally disabled and can't work for a period of time.
+        You can then keep getting GA while you stay disabled, but you may have to apply for SSI.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+      any_of:
+        - id: unemployable
+          key: has_disability
+          operator: equals
+          value: true
+          description: A doctor verifies you are totally disabled and unable to work for a period of time
+
+    - id: citizenship
+      key: citizenship_status
+      operator: not_equals
+      value: undocumented
+      requirement: required
+      label: Citizenship or immigration status
+      description: |
+        You must show proof that you are a U.S. citizen or have legal immigration status.
+        You also need a Social Security number.
+        Undocumented immigrants can't get GA.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+
+    - id: sponsored-immigrant
+      key: is_sponsored_immigrant_under_3_years
+      operator: equals
+      value: true
+      requirement: disqualifying
+      label: Sponsored immigrants in the U.S. less than 3 years
+      description: |
+        If you came to the U.S. with a sponsor less than 3 years ago, you can't get GA.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+
+    - id: institution
+      key: living_situation
+      operator: in
+      values:
+        - county_funded_facility
+        - jail_or_prison
+        - mental_hospital
+      requirement: disqualifying
+      label: Living in a facility, jail or hospital
+      description: |
+        You can't get GA while you live in a county-funded facility (such as a drug treatment program), are in jail or prison, or are a patient in a mental hospital.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf
+
+    - id: other-county-ga
+      key: receiving_ga_other_county
+      operator: equals
+      value: true
+      requirement: disqualifying
+      label: Getting GA from another county
+      description: |
+        You can't get Solano County GA while you get GA from another county.
+      source_url: https://app.solanocounty.gov/documents/GeneralAssistanceCheatSheet.pdf

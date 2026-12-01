@@ -8,32 +8,73 @@ agency_id: hhsc
 service_type: benefit
 category: food-assistance
 description: |
-  Texas SNAP provides monthly food benefits to eligible low-income
-  households via the Lone Star Card (EBT). Texas does not use
-  Broad-Based Categorical Eligibility, so federal gross and net
-  income limits and asset tests apply.
+  Texas SNAP gives people with low incomes money each month on a Lone Star Card
+  to buy groceries.
+  Texas follows the federal SNAP rules, with a few Texas choices.
+  Most households qualify through Texas's broad-based categorical eligibility,
+  which allows gross income up to 165% of the federal poverty level
+  and up to $5,000 in countable assets.
 application_url: https://www.yourtexasbenefits.com/
 source_urls:
-  - https://www.hhs.texas.gov/services/food/snap-food-benefits
-  - https://www.fns.usda.gov/snap/recipient/eligibility
-last_verified: 2026-03-16
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/b-470-categorically-eligible-households
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-120-supplemental-nutrition-assistance-program
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1210-general-policy
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1220-limits
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-340-qualified-alien-status-eligibility-charts
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1940-abawd-work-requirement
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-710-general-policy
+  - https://www.hhs.texas.gov/services/food/snap-food-benefits/snap-work-rules
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The Texas Works Handbook disagrees with itself on the work-requirement age.
+    A-1940 (revision 26-5, Nov. 1, 2026) and the HHS SNAP Work Rules page say
+    the requirement applies from 18 until the month a person turns 65, matching
+    Pub. L. 119-21. A-1910 (revision 24-4) still says 18 through 54.
+    This file follows A-1940; A-1910 should catch up in a later revision.
+  - >-
+    The age, disability and child-under-14 alternatives below test the person
+    applying. The handbook applies them to anyone in the household (an elderly
+    or disabled member skips the gross income test; a household member under 14
+    exempts the adults from the time limit). Answer for your household.
+  - >-
+    The work requirement also does not apply in SNAP waiver areas or in counties
+    without SNAP Employment and Training (handbook C-330 and C-341).
+    Those county lists change; they are not encoded here.
 
 ruleset:
   service_id: texas-snap
-  effective_date: 2024-10-01
+  effective_date: 2026-11-01
   rules:
     - id: income-gross
       key: household_income_fpl
       operator: less_than_or_equal
-      value: 130
+      value: 165
       unit: percent
       requirement: required
-      label: Gross Income
+      label: Gross income
       description: |
-        Gross monthly income must be at or below 130% of the
-        Federal Poverty Level for your household size. Texas does
-        not use Broad-Based Categorical Eligibility.
-      source_url: https://www.hhs.texas.gov/services/food/snap-food-benefits/snap-eligibility
+        Your household's income before deductions must be at or below
+        165% of the federal poverty level for your household size.
+        For a household of 3, that is $2,960 a month at 130% and $3,757 at 165%.
+        Above 130%, you also need to meet the $5,000 asset test below.
+        Households with someone who is 60 or older or has a disability
+        skip the gross income test and only need to meet the net income limit.
+        If someone in your household was disqualified for breaking program rules,
+        the federal 130% limit applies instead.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/b-470-categorically-eligible-households#B472
+      any_of:
+        - id: exempt-elderly
+          key: age
+          operator: greater_than_or_equal
+          value: 60
+          description: Someone in your household is 60 or older
+        - id: exempt-disability
+          key: has_disability
+          operator: equals
+          value: true
+          description: Someone in your household has a disability
 
     - id: income-net
       key: household_net_income_fpl
@@ -41,31 +82,51 @@ ruleset:
       value: 100
       unit: percent
       requirement: required
-      label: Net Income
+      label: Net income
       description: |
-        Net monthly income (after deductions) must be at or below
-        100% of the Federal Poverty Level.
-      source_url: https://www.hhs.texas.gov/services/food/snap-food-benefits/snap-eligibility
+        If your gross income is above 165% of the federal poverty level,
+        your income after allowed deductions (such as housing costs,
+        child care and medical costs over $35 for older or disabled members)
+        must be at or below the federal poverty level.
+        For a household of 3, that is $2,277 a month.
+        Most households at or below 165% gross income skip this test.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits#A1341
+      any_of:
+        - id: categorically-eligible
+          key: household_income_fpl
+          operator: less_than_or_equal
+          value: 165
+          description: Your gross income is at or below 165% of the poverty level and you meet the $5,000 asset test
 
     - id: assets
       key: countable_assets
       operator: less_than_or_equal
-      value: 2750
+      value: 5000
       unit: dollars
       requirement: required
-      label: Asset Limit
+      label: Savings and other assets
       description: |
-        Countable resources must be $2,750 or less, or $4,250 if
-        the household includes an elderly or disabled member.
-      source_url: https://www.fns.usda.gov/snap/recipient/eligibility
+        Your household's cash, bank accounts and other liquid assets,
+        plus part of the value of your vehicles, must be $5,000 or less.
+        For vehicles, only the value above $22,500 for your most valuable vehicle
+        and above $8,700 for each other vehicle counts.
+        Your home and most other property do not count.
+        If someone in your household was disqualified for breaking program rules,
+        the federal limits of $3,000 apply instead
+        ($4,750 if someone is 60 or older or has a disability).
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1210-general-policy
 
     - id: residency
       key: state_residency
       operator: equals
       value: TX
       requirement: required
-      label: Texas Residency
-      description: Must be a Texas resident.
+      label: Live in Texas
+      description: |
+        You must live in Texas.
+        Any stay other than a vacation counts, no matter how long you have been here.
+        You do not need a fixed address.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-710-general-policy
 
     - id: citizenship
       key: citizenship_status
@@ -73,41 +134,61 @@ ruleset:
       values:
         - us_citizen
         - us_national
-        - qualified_alien
+        - lawful_permanent_resident
+        - cuban_haitian_entrant
+        - cofa_resident
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen, U.S. national, or qualified
-        immigrant. Qualified immigrants must generally have 5 years
-        of residency (exceptions for refugees, asylees, veterans).
-      source_url: https://www.fns.usda.gov/snap/eligibility/citizen/non-citizen-policy
+        You must be a U.S. citizen or national, a lawful permanent resident
+        (green card holder), a Cuban or Haitian entrant, or a citizen of a
+        Compact of Free Association country living lawfully in the U.S.
+        Most green card holders must wait 5 years.
+        You can get SNAP sooner if you are under 18, are blind or have a disability,
+        have 40 quarters of work, have a U.S. military connection,
+        or were a refugee or asylee before getting your green card.
+        Other household members can still get SNAP even if you cannot.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-340-qualified-alien-status-eligibility-charts#A341
 
     - id: work-requirements
-      key: age
-      operator: between
-      min: 18
-      max: 49
+      key: work_hours_per_week
+      operator: greater_than_or_equal
+      value: 20
       requirement: required
-      label: ABAWD Work Requirements
+      label: Work requirement for adults 18 to 64
       description: |
-        Able-bodied adults without dependents (ABAWDs) aged 18-49
-        must work or participate in a work program at least 80
-        hours per month. Limited to 3 months of benefits in a
-        36-month period without meeting work requirements.
-      source_url: https://www.hhs.texas.gov/services/food/snap-food-benefits/snap-eligibility
+        If you are 18 to 64 and none of the exceptions below apply,
+        you can get SNAP for only 3 months in 3 years unless you work
+        (paid, in exchange for goods, or volunteer) or join a work program
+        at least 20 hours a week (80 hours a month).
+        The requirement also does not apply if you live in a waiver area
+        or a county without SNAP Employment and Training.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1940-abawd-work-requirement#A1942
+      applies_when:
+        - id: age-18-to-64
+          key: age
+          operator: between
+          min: 18
+          max: 64
+          description: You are 18 to 64
       any_of:
-        - id: exempt-disabled
+        - id: exempt-unfit-for-work
           key: has_disability
           operator: equals
           value: true
-          description: Has a disability
-        - id: exempt-dependent
-          key: has_dependent_child
+          description: You are physically or mentally unable to work
+        - id: exempt-child-under-14
+          key: has_child_under_14
           operator: equals
           value: true
-          description: Cares for a dependent child
+          description: Someone under 14 is in your SNAP household
         - id: exempt-pregnant
           key: is_pregnant
           operator: equals
           value: true
-          description: Is pregnant
+          description: You are pregnant
+        - id: exempt-indian
+          key: is_american_indian
+          operator: equals
+          value: true
+          description: You are an Indian, Urban Indian, California Indian or Alaskan Native

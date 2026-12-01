@@ -9,97 +9,179 @@ agency_id: cdss
 service_type: benefit
 category: income-support
 description: |
-  CalWORKs is California's TANF program, providing temporary cash
-  assistance and services to families with children.
+  CalWORKs gives monthly cash aid and services to California families with children who have a low income.
+  It is California's version of the federal TANF program.
+  Counties run it, so you apply in the county where you live.
 application_url: https://benefitscal.com/
 source_urls:
+  - https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/4EAS.docx
+  - https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/5EAS.docx
+  - https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/6EAS.docx
+  - https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/11EAS.docx
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-39.pdf
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-65.pdf
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-56.pdf
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-38.pdf
+  - https://www.cdss.ca.gov/Portals/9/CCDD/FactSheets/CDSS-CalWORKs-Eligibility-Fact-Sheet.pdf
   - https://www.cdss.ca.gov/calworks
-last_verified: 2026-01-13
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The resource limit changes on January 1, 2027, to $13,003, or $19,505
+    if someone in the family has a disability or is 60 or older
+    (ACL 26-56). Update the assets rule on that date.
+  - >-
+    The income rule uses the July 2026 MBSAC for a family of 3 in Region 1
+    ($1,960 a month). The real limit depends on family size and region
+    (ACL 26-39 Attachment A), which this format cannot express as a table.
+  - >-
+    The applicant income test in MPP 44-207.11 says the first $90 of each
+    working person's earnings does not count, but the handbook example in
+    the same section uses a $450 disregard. The $450 figure likely reflects
+    a later change to Welfare and Institutions Code 11451.5 that the
+    regulation text has not caught up with. The Welfare and Institutions
+    Code could not be read (leginfo.legislature.ca.gov answered 403); a
+    person should confirm the current amount there.
+  - >-
+    Aid based on pregnancy alone (with no other eligible child) is
+    referenced in MPP 44-205.6 but the governing section, MPP 82-836, was
+    not read.
 
 ruleset:
   service_id: calworks
-  effective_date: 2024-01-01
+  effective_date: 2026-07-01
   rules:
     - id: has-child
-      key: has_dependent_child
+      key: has_child_under_18
       operator: equals
       value: true
       requirement: required
-      label: Dependent Child
+      label: A child lives with you, or you are pregnant
       description: |
-        Must have a dependent child under 18 in the household,
-        or be pregnant.
+        You must be the parent or caretaker relative of a child under 18 who lives with you.
+        An 18-year-old counts if they are in high school or a similar program full time and expected to finish before turning 19.
+        If you are pregnant, you may qualify even with no other children.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/4EAS.docx
       any_of:
-        - id: child-present
-          key: has_child_under_18
-          operator: equals
-          value: true
-          description: Has child under 18 in home
         - id: pregnant
           key: is_pregnant
           operator: equals
           value: true
-          description: Is pregnant
+          description: You are pregnant
+
+    - id: deprivation
+      key: child_deprived_of_parental_support
+      operator: equals
+      value: true
+      requirement: required
+      label: The child is missing a parent's support
+      description: |
+        The child must be missing support or care from a parent.
+        This means a parent has died, is absent from the home, or has a physical or mental incapacity.
+        It also counts if both parents live at home but the main earner is unemployed.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/4EAS.docx
 
     - id: income
       key: household_income
       operator: less_than
-      value: mbsac
+      value: 1960
+      unit: dollars
       requirement: required
-      label: Income Limit
+      label: Income below the minimum standard of care
       description: |
-        Income must be below the Minimum Basic Standard of Adequate
-        Care (MBSAC) for your family size and county.
-      source_url: https://www.cdss.ca.gov/calworks
+        When you apply, your family's monthly income must be below the Minimum Basic Standard of Adequate Care for your family size and region.
+        From July 1, 2026, that limit is $1,960 a month for a family of 3 in Region 1 and $1,859 in Region 2.
+        For a family of 1 it is $963 (Region 1) or $914 (Region 2); for a family of 4 it is $2,325 or $2,211.
+        Part of each working person's earnings does not count.
+        Your monthly grant then depends on your income and the Maximum Aid Payment for your family.
+      source_url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-39.pdf
 
     - id: assets
       key: countable_assets
       operator: less_than_or_equal
-      value: 15649
+      value: 12552
       unit: dollars
       requirement: required
-      label: Asset Limit
+      label: Savings and other assets
       description: |
-        Countable resources must be $15,649 or less (one vehicle
-        per licensed adult driver excluded, plus other exclusions).
-      source_url: https://www.cdss.ca.gov/calworks
+        Your family's countable assets must be $12,552 or less.
+        The limit is $18,829 if someone in your family has a disability or is 60 or older.
+        Money in checking, savings and apps like Cash App, PayPal or Venmo counts.
+        A vehicle counts only for the part of its value above $33,626.
+      source_url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-65.pdf
 
     - id: residency
       key: state_residency
       operator: equals
       value: CA
       requirement: required
-      label: California Residency
-      description: Must be a California resident.
+      label: Live in California
+      description: |
+        You must live in California.
+        You do not have to have lived here for any set amount of time.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/5EAS.docx
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - qualified_alien
+        - us_national
+        - lawful_permanent_resident
+        - refugee
+        - asylee
+        - parolee
+        - prucol
+        - trafficking_victim
+        - crime_victim_u_visa_applicant
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen or qualified immigrant.
-        Five-year bar applies to some qualified immigrants.
+        Each person getting aid must be a U.S. citizen or national, or a noncitizen with an eligible status.
+        Eligible statuses include green card holders, refugees, people granted asylum or parole, and others living here permanently under color of law.
+        Victims of human trafficking, domestic violence or other serious crimes who have applied for a T or U visa can also qualify.
+        Children who are citizens can get aid even if a parent cannot.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/5EAS.docx
 
     - id: work-participation
       key: participates_in_welfare_to_work
       operator: equals
       value: true
       requirement: required
-      label: Welfare-to-Work Participation
+      label: Take part in Welfare-to-Work
       description: |
-        Adults must participate in Welfare-to-Work activities
-        unless exempt (disability, caring for infant, etc.).
+        Adults getting aid must take part in Welfare-to-Work activities, such as a job, job search or training, unless an exception applies.
+        You do not have to take part if you are 60 or older, have a disability expected to last at least 30 days, or care for a household member who is ill.
+        A parent caring for a child under 2 can be excused once.
+        A pregnancy that makes it hard to work can also excuse you.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/6EAS.docx
+      any_of:
+        - id: exempt-age-60
+          key: age
+          operator: greater_than_or_equal
+          value: 60
+          description: You are 60 or older
+        - id: exempt-disability
+          key: has_disability
+          operator: equals
+          value: true
+          description: You have a disability that keeps you from working regularly
+        - id: exempt-pregnant
+          key: is_pregnant
+          operator: equals
+          value: true
+          description: You are pregnant and a doctor says it limits your ability to work
 
     - id: time-limit
       key: calworks_months
       operator: less_than
-      value: 48
+      value: 60
+      unit: months
       requirement: required
-      label: Time Limit
+      label: 60-month limit for adults
       description: |
-        48-month lifetime limit for adults (children's aid continues).
-        Extensions available for good cause.
+        Adults can get CalWORKs for up to 60 months in their lifetime.
+        Months of TANF from another state or a tribe since 1998 count too.
+        The limit does not apply to children, who can keep getting aid after a parent reaches it.
+        Some adults can get more months, for example if they are 60 or older, have a disability, or are a victim of domestic abuse.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/5EAS.docx

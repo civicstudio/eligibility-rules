@@ -4,20 +4,43 @@ alternate_names:
   - EITC
   - EIC
 jurisdiction_id: united-states
-agency_id: ssa
+agency_id: irs
 service_type: benefit
 category: tax
 description: |
-  The EITC is a refundable tax credit for low- to moderate-income
-  working individuals and couples, particularly those with children.
+  The EITC is a tax credit for people who work and earn low to moderate pay.
+  It can lower the tax you owe, and you can get the rest back as a refund.
+  It is larger if you have qualifying children, but you can get it without children too.
+  You claim it on your federal tax return.
+  The figures here are for tax year 2026, the return you file in 2027.
 application_url: https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit-eitc
 source_urls:
+  - https://www.govinfo.gov/link/uscode/26/32?link-type=html
+  - https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+  - https://www.federalregister.gov/documents/2026/08/20/2026-16985/application-of-the-personal-responsibility-and-work-opportunity-reconciliation-act-of-1996-to-the-refunded-portion-of-certain-federal-refundable-tax-credits
   - https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/who-qualifies-for-the-earned-income-tax-credit-eitc
-last_verified: 2026-01-13
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    Treasury has proposed a rule (91 FR 53812, August 20, 2026) that would pay
+    the refunded part of the EITC only to U.S. citizens, nationals and
+    qualified immigrants. As of November 30, 2026 it was still a proposed rule
+    in the Federal Register; it would apply to tax years ending on or after
+    the date it is made final. The IRS eligibility page (updated November 13, 2026)
+    says that starting with tax year 2026 you may have to complete
+    Schedule 3-A, Federal Public Benefit. Check the Federal Register and
+    https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/who-qualifies-for-the-earned-income-tax-credit-eitc
+    before relying on the citizenship rule here.
+  - >-
+    The statute was read from the 2024 edition of the U.S. Code on govinfo.gov.
+    Pub. L. 119-21 (July 4, 2025) was searched and does not amend 26 U.S.C. 32;
+    its new Social Security number rules apply to other credits.
+    The income limits use the "all other filing statuses" and "married filing
+    jointly" completed phaseout amounts from Rev. Proc. 2025-32, section 4.06.
 
 ruleset:
   service_id: eitc
-  effective_date: 2024-01-01
+  effective_date: 2026-01-01
   rules:
     - id: earned-income
       key: earned_income
@@ -25,46 +48,186 @@ ruleset:
       value: 0
       unit: dollars
       requirement: required
-      label: Earned Income
-      description: Must have earned income from employment or self-employment.
+      label: You earned money from work
+      description: |
+        You must have earned income during the year.
+        This means wages, salary and tips, or profit from your own business.
+        Pensions, unemployment, Social Security and child support do not count.
+        Pay for work done while in prison does not count.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
 
     - id: income-limit-no-children
       key: adjusted_gross_income
       operator: less_than
-      value: 18591
+      value: 19540
       unit: dollars
       requirement: required
-      label: Income Limit (No Children)
+      label: Income limit with no qualifying children
       description: |
-        AGI must be less than $18,591 (single) or $25,511 (married)
-        with no qualifying children (2024 tax year).
-      conditions:
-        - id: no-children
+        With no qualifying children, your income must be under $19,540.
+        If you are married filing jointly, the limit is $26,820 (see the next rule).
+        Income here means your adjusted gross income, or your earned income if that is higher.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-no-children-has-children
           key: qualifying_children
+          operator: greater_than_or_equal
+          value: 1
+          description: You have at least one qualifying child (a different limit applies)
+        - id: income-limit-no-children-filing-jointly
+          key: filing_status
           operator: equals
-          value: 0
+          value: married_filing_jointly
+          description: You are married filing jointly (a higher limit applies)
 
-    - id: income-limit-with-children
+    - id: income-limit-no-children-joint
       key: adjusted_gross_income
       operator: less_than
-      value: 59899
+      value: 26820
       unit: dollars
       requirement: required
-      label: Income Limit (With Children)
+      label: Income limit with no qualifying children, married filing jointly
       description: |
-        AGI limits increase with qualifying children:
-        1 child: $49,084/$56,004
-        2 children: $55,768/$62,688
-        3+ children: $59,899/$66,819
+        If you are married filing jointly with no qualifying children, your income must be under $26,820.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-no-children-joint-has-children
+          key: qualifying_children
+          operator: greater_than_or_equal
+          value: 1
+          description: You have at least one qualifying child (a different limit applies)
+
+    - id: income-limit-one-child
+      key: adjusted_gross_income
+      operator: less_than
+      value: 51593
+      unit: dollars
+      requirement: required
+      label: Income limit with one qualifying child
+      description: |
+        With one qualifying child, your income must be under $51,593.
+        If you are married filing jointly, the limit is $58,863.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-one-child-not-one-child
+          key: qualifying_children
+          operator: not_equals
+          value: 1
+          description: You do not have exactly one qualifying child
+        - id: income-limit-one-child-filing-jointly
+          key: filing_status
+          operator: equals
+          value: married_filing_jointly
+          description: You are married filing jointly (a higher limit applies)
+
+    - id: income-limit-one-child-joint
+      key: adjusted_gross_income
+      operator: less_than
+      value: 58863
+      unit: dollars
+      requirement: required
+      label: Income limit with one qualifying child, married filing jointly
+      description: |
+        If you are married filing jointly with one qualifying child, your income must be under $58,863.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-one-child-joint-not-one-child
+          key: qualifying_children
+          operator: not_equals
+          value: 1
+          description: You do not have exactly one qualifying child
+
+    - id: income-limit-two-children
+      key: adjusted_gross_income
+      operator: less_than
+      value: 58629
+      unit: dollars
+      requirement: required
+      label: Income limit with two qualifying children
+      description: |
+        With two qualifying children, your income must be under $58,629.
+        If you are married filing jointly, the limit is $65,899.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-two-children-not-two-children
+          key: qualifying_children
+          operator: not_equals
+          value: 2
+          description: You do not have exactly two qualifying children
+        - id: income-limit-two-children-filing-jointly
+          key: filing_status
+          operator: equals
+          value: married_filing_jointly
+          description: You are married filing jointly (a higher limit applies)
+
+    - id: income-limit-two-children-joint
+      key: adjusted_gross_income
+      operator: less_than
+      value: 65899
+      unit: dollars
+      requirement: required
+      label: Income limit with two qualifying children, married filing jointly
+      description: |
+        If you are married filing jointly with two qualifying children, your income must be under $65,899.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-two-children-joint-not-two-children
+          key: qualifying_children
+          operator: not_equals
+          value: 2
+          description: You do not have exactly two qualifying children
+
+    - id: income-limit-three-children
+      key: adjusted_gross_income
+      operator: less_than
+      value: 62974
+      unit: dollars
+      requirement: required
+      label: Income limit with three or more qualifying children
+      description: |
+        With three or more qualifying children, your income must be under $62,974.
+        If you are married filing jointly, the limit is $70,244.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-three-children-fewer-than-three-children
+          key: qualifying_children
+          operator: less_than
+          value: 3
+          description: You have fewer than three qualifying children
+        - id: income-limit-three-children-filing-jointly
+          key: filing_status
+          operator: equals
+          value: married_filing_jointly
+          description: You are married filing jointly (a higher limit applies)
+
+    - id: income-limit-three-children-joint
+      key: adjusted_gross_income
+      operator: less_than
+      value: 70244
+      unit: dollars
+      requirement: required
+      label: Income limit with three or more qualifying children, married filing jointly
+      description: |
+        If you are married filing jointly with three or more qualifying children, your income must be under $70,244.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+      any_of:
+        - id: income-limit-three-children-joint-fewer-than-three-children
+          key: qualifying_children
+          operator: less_than
+          value: 3
+          description: You have fewer than three qualifying children
 
     - id: investment-income
       key: investment_income
-      operator: less_than
-      value: 11600
+      operator: less_than_or_equal
+      value: 12200
       unit: dollars
       requirement: required
-      label: Investment Income Limit
-      description: Investment income must be $11,600 or less (2024).
+      label: Investment income limit
+      description: |
+        Your investment income must be $12,200 or less for the year.
+        This includes interest, dividends, capital gains, and net income from rentals, royalties and passive businesses.
+      source_url: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
 
     - id: filing-status
       key: filing_status
@@ -72,8 +235,17 @@ ruleset:
       values:
         - married_filing_separately
       requirement: required
-      label: Filing Status
-      description: Cannot file as married filing separately.
+      label: Filing status
+      description: |
+        If you are married, you generally must file a joint return.
+        You can still claim the credit filing separately if a qualifying child lived with you more than half the year, and you either lived apart from your spouse for the last 6 months of the year or are legally separated and not living together at year's end.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
+      any_of:
+        - id: filing-status-separated-spouse
+          key: lived_apart_from_spouse_last_6_months
+          operator: equals
+          value: true
+          description: You lived apart from your spouse for the last 6 months of the year, or are legally separated, and a qualifying child lived with you more than half the year
 
     - id: citizenship
       key: citizenship_status
@@ -82,24 +254,104 @@ ruleset:
         - us_citizen
         - resident_alien_full_year
       requirement: required
-      label: Citizenship/Status
+      label: Citizen or resident all year
       description: |
-        Must be a U.S. citizen or resident alien for the entire year.
+        You must be a U.S. citizen or a resident alien for the whole year.
+        If you were a nonresident alien for part of the year, you can still qualify if you file jointly with a spouse who is a citizen or resident and choose to be treated as a U.S. resident.
+        A proposed rule would limit the refund part of the credit to citizens, nationals and qualified immigrants; it is not final yet.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
+      any_of:
+        - id: citizenship-resident-election
+          key: elected_us_resident_with_spouse
+          operator: equals
+          value: true
+          description: You file jointly with a citizen or resident spouse and choose to be treated as a U.S. resident
 
     - id: ssn
       key: has_valid_ssn
       operator: equals
       value: true
       requirement: required
-      label: Valid SSN
+      label: Social Security number valid for work
       description: |
-        You, your spouse (if filing jointly), and any qualifying
-        children must have valid Social Security numbers.
+        You, and your spouse if you file jointly, must each have a Social Security number that allows you to work.
+        It must be issued by the due date of your return, including extensions.
+        A number issued only so you could get a benefit, such as Medicaid, does not count.
+        Each child you claim must also have a valid Social Security number to count as a qualifying child.
+        If your child does not have one, you may still claim the smaller credit for people without qualifying children.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
+
+    - id: lived-in-us
+      key: lived_in_us_more_than_half_year
+      operator: equals
+      value: true
+      requirement: required
+      label: Lived in the U.S. more than half the year
+      description: |
+        Your main home must be in the United States for more than half the year.
+        With a qualifying child, the child must live with you in the United States for more than half the year.
+        The 50 states, D.C. and U.S. military bases count; Puerto Rico and other territories do not.
+        Military members stationed abroad on extended active duty count as living in the U.S.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
+
+    - id: age-no-children
+      key: age
+      operator: between
+      min: 25
+      max: 64
+      unit: years
+      requirement: required
+      label: Age 25 to 64 if you have no qualifying children
+      description: |
+        If you have no qualifying children, you must be at least 25 and under 65 at the end of the year.
+        If you file jointly, only one of you needs to meet the age rule.
+        There is no age rule if you have a qualifying child.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
+      any_of:
+        - id: age-no-children-has-children
+          key: qualifying_children
+          operator: greater_than_or_equal
+          value: 1
+          description: You have at least one qualifying child
+        - id: age-no-children-spouse-age
+          key: spouse_age
+          operator: between
+          min: 25
+          max: 64
+          description: You file jointly and your spouse is 25 to 64
+
+    - id: not-qualifying-child
+      key: is_qualifying_child_of_another_taxpayer
+      operator: equals
+      value: false
+      requirement: required
+      label: Not someone else's qualifying child
+      description: |
+        You cannot claim the credit if you are the qualifying child of another taxpayer for the year.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
 
     - id: not-dependent
       key: can_be_claimed_as_dependent
       operator: equals
       value: false
       requirement: required
-      label: Not a Dependent
-      description: Cannot be claimed as a dependent on another person's return.
+      label: Not someone else's dependent, if you have no qualifying children
+      description: |
+        If you have no qualifying children, no one else can be able to claim you as a dependent.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html
+      any_of:
+        - id: not-dependent-has-children
+          key: qualifying_children
+          operator: greater_than_or_equal
+          value: 1
+          description: You have at least one qualifying child
+
+    - id: no-foreign-earned-income-exclusion
+      key: claims_foreign_earned_income_exclusion
+      operator: equals
+      value: false
+      requirement: required
+      label: Not excluding foreign earned income
+      description: |
+        You cannot claim the credit in a year you file Form 2555 to exclude income you earned abroad.
+      source_url: https://www.govinfo.gov/link/uscode/26/32?link-type=html

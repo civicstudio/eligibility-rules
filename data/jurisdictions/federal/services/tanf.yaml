@@ -5,91 +5,142 @@ alternate_names:
   - Welfare
   - Cash Assistance
 jurisdiction_id: united-states
-agency_id: hud
+agency_id: hhs-acf
 service_type: benefit
 category: income-support
 description: |
-  TANF provides temporary financial assistance to pregnant women and
-  families with dependent children. States design their own programs
-  within federal guidelines.
+  TANF gives cash help and support services to families with children,
+  and to people who are pregnant, when money is tight.
+  Each state runs its own TANF program with federal money, so the state
+  sets the income limits, asset limits and benefit amounts.
+  The rules here are the federal floors every state program must follow.
+  Apply in the state where you live.
 application_url: https://www.acf.hhs.gov/ofa/programs/tanf
 source_urls:
-  - https://www.acf.hhs.gov/ofa/programs/tanf/about
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/608?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/602?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/607?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/619?link-type=html
+  - https://www.govinfo.gov/link/uscode/8/1612?link-type=html
+  - https://www.govinfo.gov/link/uscode/8/1613?link-type=html
+  - https://www.govinfo.gov/link/uscode/8/1641?link-type=html
+  - https://www.acf.hhs.gov/ofa/programs/tanf
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The statute was read from the 2024 edition of the U.S. Code on govinfo.gov.
+    Pub. L. 119-21 (July 4, 2025) was searched and does not amend
+    42 U.S.C. 601-619 or 8 U.S.C. 1612, 1613 or 1641.
+    Laws passed after that were not checked section by section;
+    a person can confirm current text at https://uscode.house.gov.
+  - >-
+    Income limits, asset limits and work rules for individuals are set by
+    each state, not by federal law (42 U.S.C. 602(a)(1)(B)(iii)).
+    acf.hhs.gov did not return its page to automated requests, so the
+    federal agency page was not read.
+    Check your state's TANF manual for the figures that apply to you.
 
 ruleset:
   service_id: tanf
-  effective_date: 2024-01-01
+  effective_date: 2024-03-09
   rules:
     - id: has-dependent-child
       key: has_dependent_child
       operator: equals
       value: true
       requirement: required
-      label: Dependent Child
+      label: A child lives with you, or you are pregnant
       description: |
-        Must have a dependent child under 18 (or 19 if full-time
-        student expected to graduate before 19).
+        Your family must include a child who lives with you, or you must be pregnant.
+        The child must be under 18.
+        A child who is 18 still counts if they are in high school (or the same level of vocational training) full time.
+        Some states also cover relatives, such as grandparents, who care for the child.
+      source_url: https://www.govinfo.gov/link/uscode/42/608?link-type=html
       any_of:
         - id: pregnant
           key: is_pregnant
           operator: equals
           value: true
-          description: Is pregnant (third trimester in most states)
-        - id: child-present
-          key: has_child_under_18
-          operator: equals
-          value: true
-          description: Child under 18 living in household
+          description: You are pregnant
 
     - id: income
       key: household_income
-      operator: less_than
-      value: state_tanf_limit
-      requirement: required
-      label: Income Limit
+      operator: exists
+      requirement: optional
+      label: Income limit set by your state
       description: |
-        Household income must be below state-specific limits
-        (varies significantly by state).
+        There is no federal income limit for TANF.
+        Your state sets its own limit, and it varies a lot from state to state.
+        Your state must publish clear rules for who is eligible.
+      source_url: https://www.govinfo.gov/link/uscode/42/602?link-type=html
 
     - id: assets
       key: countable_assets
-      operator: less_than
-      value: state_tanf_asset_limit
-      requirement: required
-      label: Asset Limit
+      operator: exists
+      requirement: optional
+      label: Asset limit set by your state
       description: |
-        Countable assets must be below state limit
-        (many states have eliminated asset tests).
+        There is no federal asset limit for TANF.
+        Your state decides whether to count savings and other assets, and how much you can have.
+        Many states have dropped the asset test or raised the limit.
+      source_url: https://www.govinfo.gov/link/uscode/42/602?link-type=html
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - qualified_alien_5_years
+        - us_national
+        - qualified_alien
+        - cofa_resident
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be U.S. citizen or qualified alien who has been
-        in the U.S. for 5+ years (state exceptions may apply).
+        You must be a U.S. citizen or national, or a qualified immigrant.
+        Qualified immigrants include green card holders, refugees, people granted asylum, Cuban and Haitian entrants, and people paroled in for at least a year.
+        Most qualified immigrants who arrived on or after August 22, 1996 must wait 5 years before getting federally funded TANF.
+        Refugees, people granted asylum, Cuban and Haitian entrants, citizens of Compact of Free Association countries, and veterans and active-duty service members and their families do not have to wait.
+        After the wait, your state decides whether to cover most qualified immigrants.
+        States must cover some groups, including veterans, service members, Compact of Free Association citizens, and refugees and people granted asylum in their first years here.
+        Your children can still get TANF if they qualify, even if you cannot.
+      source_url: https://www.govinfo.gov/link/uscode/8/1613?link-type=html
 
     - id: work-participation
       key: meets_work_requirement
       operator: equals
       value: true
       requirement: required
-      label: Work Requirements
+      label: Work requirement
       description: |
-        Adults must participate in work activities unless exempt.
-        Single parents: 30 hours/week. Two-parent families: 35-55 hours/week.
+        Your state must require you to work once it decides you are ready, or once you have received TANF for 24 months, whichever comes first.
+        Your state defines what counts as work and who is excused.
+        To count toward your state's federal work goal, a single parent works or joins work activities about 30 hours a week.
+        A single parent of a child under 6 needs about 20 hours a week.
+        Two-parent families need about 35 hours a week combined, or 55 if they get federally funded child care.
+        Your state cannot cut your benefits for not working if you are a single parent of a child under 6 and cannot find child care you need.
+      source_url: https://www.govinfo.gov/link/uscode/42/607?link-type=html
 
     - id: time-limit
       key: tanf_months_received
       operator: less_than
       value: 60
+      unit: months
       requirement: required
-      label: Time Limit
+      label: Five-year time limit
       description: |
-        Federal lifetime limit of 60 months of assistance
-        (states may have shorter limits).
+        Federally funded TANF can go to a family with an adult for no more than 60 months in total, even if the months are not in a row.
+        Months when you got TANF as a child, and were not the head of a household or married to one, do not count.
+        Your state can excuse some families from the limit for hardship or domestic violence.
+        Some states set a shorter limit.
+      source_url: https://www.govinfo.gov/link/uscode/42/608?link-type=html
+
+    - id: not-fleeing-felon
+      key: is_fleeing_felony_or_violating_probation
+      operator: equals
+      value: false
+      requirement: disqualifying
+      label: Not fleeing a felony charge or violating probation
+      description: |
+        You cannot get TANF while you are running from a felony charge or conviction, or while you are violating your probation or parole.
+        Other members of your family can still get TANF.
+      source_url: https://www.govinfo.gov/link/uscode/42/608?link-type=html

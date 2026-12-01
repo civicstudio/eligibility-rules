@@ -7,72 +7,147 @@ agency_id: ftb
 service_type: benefit
 category: tax
 description: |
-  CalEITC is a refundable state tax credit for low-income working
-  Californians, providing cash back even with no tax liability.
+  CalEITC is a state tax credit for Californians who work and earn a low income.
+  It is refundable, so you can get money back even if you owe no tax.
+  You claim it when you file your California tax return.
 application_url: https://www.ftb.ca.gov/file/personal/credits/california-earned-income-tax-credit.html
 source_urls:
-  - https://www.caleitc4me.org/
+  - https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+  - https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html
   - https://www.ftb.ca.gov/file/personal/credits/california-earned-income-tax-credit.html
-last_verified: 2026-01-13
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The dollar limits here are for tax year 2025, the latest FTB has
+    published. FTB adjusts them for inflation each year, and the tax year
+    2026 form FTB 3514 was not yet posted on 2026-11-30
+    (https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html returned
+    404). Update the income and investment income limits when FTB posts it.
+  - >-
+    The statute, Revenue and Taxation Code section 17052, could not be read:
+    leginfo.legislature.ca.gov refused the automated request (403). Every
+    rule here comes from FTB's form FTB 3514 instructions and eligibility
+    page. A person can confirm the statute at
+    https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052.
 
 ruleset:
   service_id: cal-eitc
-  effective_date: 2024-01-01
+  effective_date: 2025-01-01
   rules:
     - id: earned-income
       key: earned_income
-      operator: greater_than
+      operator: greater_than_or_equal
       value: 1
       unit: dollars
       requirement: required
-      label: Earned Income
-      description: Must have earned income of at least $1.
+      label: You earned money from work
+      description: |
+        You must have earned at least $1 from work during the tax year.
+        Earned income means wages, salaries and tips subject to California withholding, or net earnings from self-employment.
+      source_url: https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html
 
     - id: income-limit
       key: earned_income
       operator: less_than_or_equal
-      value: 30950
+      value: 32900
       unit: dollars
       requirement: required
-      label: Income Limit
+      label: Earned income of $32,900 or less
       description: |
-        Earned income must be $30,950 or less (2024 tax year).
-        No limit on number of qualifying children.
-      source_url: https://www.ftb.ca.gov/file/personal/credits/california-earned-income-tax-credit.html
+        Your earned income must be $32,900 or less for tax year 2025.
+        The limit is the same whether or not you have children.
+      source_url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html#Differences-in-California-and-Federal-Law
+
+    - id: agi-limit
+      key: adjusted_gross_income
+      operator: less_than_or_equal
+      value: 32900
+      unit: dollars
+      requirement: required
+      label: Total income of $32,900 or less
+      description: |
+        Your federal adjusted gross income must also be $32,900 or less for tax year 2025.
+        This is the total income on your federal tax return, after certain adjustments.
+      source_url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html#Differences-in-California-and-Federal-Law
+
+    - id: investment-income
+      key: investment_income
+      operator: less_than_or_equal
+      value: 4814
+      unit: dollars
+      requirement: required
+      label: Investment income of $4,814 or less
+      description: |
+        Your income from interest, dividends, capital gains and similar sources must be $4,814 or less for tax year 2025.
+      source_url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html#worksheet
 
     - id: age
       key: age
       operator: greater_than_or_equal
       value: 18
       requirement: required
-      label: Age Requirement
-      description: Must be at least 18 years old.
+      label: Age 18 or older, or you have a qualifying child
+      description: |
+        You must be at least 18 years old.
+        If you have a qualifying child, there is no minimum age.
+        There is no upper age limit.
+      source_url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html#Differences-in-California-and-Federal-Law
+      any_of:
+        - id: age-has-qualifying-child
+          key: qualifying_children
+          operator: greater_than_or_equal
+          value: 1
+          description: You have at least one qualifying child
 
     - id: residency
       key: state_residency
       operator: equals
       value: CA
       requirement: required
-      label: California Residency
+      label: Live in California more than half the year
       description: |
-        Must be a California resident for more than half of the
-        tax year.
+        Your main home must be in California for more than half the tax year.
+        If you file jointly, this applies to your spouse or registered domestic partner too.
+      source_url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html#Differences-in-California-and-Federal-Law
 
-    - id: itin-eligible
+    - id: ssn-or-itin
       key: has_itin_or_ssn
       operator: equals
       value: true
       requirement: required
-      label: SSN or ITIN
+      label: Social Security number or ITIN
       description: |
-        Must have a valid SSN or Individual Taxpayer Identification
-        Number (ITIN). Unlike federal EITC, ITINs are accepted.
-      source_url: https://www.caleitc4me.org/
+        You need a valid Social Security number or a valid federal Individual Taxpayer Identification Number (ITIN).
+        So does your spouse if you file jointly, and any child you claim.
+        Any valid Social Security number works, not only one that is valid for work.
+        You must have it by your return's due date, including extensions.
+      source_url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html#Valid-ITIN
 
     - id: not-dependent
       key: can_be_claimed_as_dependent
       operator: equals
       value: false
       requirement: required
-      label: Not a Dependent
-      description: Cannot be claimed as a dependent on another return.
+      label: No one else can claim you
+      description: |
+        No one else can be able to claim you as a qualifying child on their tax return.
+        No one else can be able to claim you as a dependent either, unless you have a qualifying child.
+        If you file jointly, these checks do not apply.
+      source_url: https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html
+
+    - id: married-filing-separately
+      key: filing_status
+      operator: not_equals
+      value: married_filing_separately
+      requirement: required
+      label: Married people usually file jointly
+      description: |
+        If you are married or in a registered domestic partnership, you usually must file jointly.
+        You can file separately and still qualify if a qualifying child lived with you for more than half the year, and either you lived apart from your spouse for the last 6 months of the year or you are legally separated and did not live together at the end of the year.
+      source_url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html#Special-Rule-for-Separated-Spouses-RDPs
+      any_of:
+        - id: separated-spouse-rule
+          key: meets_separated_spouse_rule
+          operator: equals
+          value: true
+          description: You meet the special rule for separated spouses or partners

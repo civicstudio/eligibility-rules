@@ -7,24 +7,47 @@ agency_id: solano-hhss
 service_type: assistance
 category: disability
 description: |
-  IHSS provides in-home care services to eligible aged, blind, or
-  disabled individuals to help them remain safely in their homes.
-application_url: https://www.solanocounty.com/depts/hss/adult_and_aging/ihss.asp
+  IHSS pays for a caregiver to help you at home, so you can stay safely in your own home instead of moving into a care facility.
+  It is for people on Medi-Cal who are 65 or older, blind, or have a disability, including children.
+  Help can include bathing, dressing, cooking, cleaning, laundry, shopping and going to the toilet.
+  You hire your own caregiver, who can be a friend or relative.
+application_url: https://www.solanocounty.gov/government/health-social-services-hss/older-disabled-adult-services/home-supportive-services
 source_urls:
   - https://www.cdss.ca.gov/in-home-supportive-services
-last_verified: 2026-01-13
+  - https://www.solanocounty.gov/government/health-social-services-hss/older-disabled-adult-services/home-supportive-services
+  - https://content.solanocounty.gov/sites/default/files/2025-05/IHSS%20Information%20Packet.pdf
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The statute (California Welfare and Institutions Code section 12300
+    et seq.) was not read because leginfo.legislature.ca.gov refused
+    automated requests. Rules here come from the CDSS IHSS page and
+    Solano County's IHSS page and May 2025 information packet.
+  - >-
+    Solano's page says you must be "a U.S. citizen or a legal permanent
+    resident of California". IHSS follows Medi-Cal eligibility, which can
+    cover other immigration statuses. Ask Solano IHSS (707-784-8259
+    ext. 1) or check DHCS Medi-Cal rules before telling someone with
+    another status that they can't qualify.
+  - >-
+    effective_date is the date of the newest county document read (the
+    May 16, 2025 information packet). The underlying rules are older.
 
 ruleset:
   service_id: solano-ihss
-  effective_date: 2024-01-01
+  effective_date: 2025-05-16
   rules:
     - id: medi-cal
       key: has_medi_cal
       operator: equals
       value: true
       requirement: required
-      label: Medi-Cal Eligibility
-      description: Must be eligible for Medi-Cal.
+      label: Medi-Cal
+      description: |
+        You must qualify for Medi-Cal.
+        If you get SSI, or meet Medi-Cal's income rules, you may be able to get IHSS.
+        The county checks your Medi-Cal eligibility before anything else.
+      source_url: https://www.cdss.ca.gov/in-home-supportive-services
 
     - id: age-or-disability
       key: ihss_eligibility_basis
@@ -34,32 +57,50 @@ ruleset:
         - blind
         - disabled
       requirement: required
-      label: Aged/Blind/Disabled
-      description: Must be aged (65+), blind, or disabled.
+      label: 65 or older, blind, or disabled
+      description: |
+        You must be 65 or older, blind, or have a disability.
+        Children with disabilities can qualify too.
+      source_url: https://www.solanocounty.gov/government/health-social-services-hss/older-disabled-adult-services/home-supportive-services
       any_of:
         - id: aged
           key: age
           operator: greater_than_or_equal
           value: 65
-          description: Age 65 or older
+          description: You are 65 or older
         - id: blind
           key: is_legally_blind
           operator: equals
           value: true
-          description: Legally blind
+          description: You are blind
         - id: disabled
           key: has_disability
           operator: equals
           value: true
-          description: Has qualifying disability
+          description: You have a disability (adults and children)
 
     - id: residency
       key: county_residency
       operator: equals
       value: solano
       requirement: required
-      label: Solano County Residency
-      description: Must be a resident of Solano County.
+      label: Live in Solano County
+      description: You must live in your own home in Solano County.
+      source_url: https://www.solanocounty.gov/government/health-social-services-hss/older-disabled-adult-services/home-supportive-services
+
+    - id: citizenship
+      key: citizenship_status
+      operator: in
+      values:
+        - us_citizen
+        - us_national
+        - lawful_permanent_resident
+      requirement: required
+      label: Citizenship or immigration status
+      description: |
+        Solano County says you must be a U.S. citizen or a lawful permanent resident.
+        Because IHSS follows Medi-Cal, some other immigration statuses may also qualify, so ask the county if this applies to you.
+      source_url: https://www.solanocounty.gov/government/health-social-services-hss/older-disabled-adult-services/home-supportive-services
 
     - id: living-situation
       key: living_situation
@@ -70,18 +111,32 @@ ruleset:
         - family_home
         - abode
       requirement: required
-      label: Living at Home
+      label: Live at home
       description: |
-        Must live in own home (not a licensed care facility).
-        Can live with family members.
+        You must live in your own home or a place you choose, such as a house, apartment, hotel, or a relative's home.
+        A hospital, nursing home or licensed care facility does not count as your own home.
+      source_url: https://www.cdss.ca.gov/in-home-supportive-services
+
+    - id: health-care-certification
+      key: has_health_care_certification
+      operator: equals
+      value: true
+      requirement: required
+      label: Health care certification
+      description: |
+        Your licensed health care provider must fill out a Health Care Certification form (SOC 873).
+        The county mails you the form after it confirms your Medi-Cal and residency.
+        Services can't start until the county gets the completed form.
+      source_url: https://www.cdss.ca.gov/in-home-supportive-services
 
     - id: needs-services
       key: needs_ihss_services
       operator: equals
       value: true
       requirement: required
-      label: Service Need
+      label: Need help at home
       description: |
-        Must need assistance with daily living activities such as
-        housekeeping, meal preparation, personal care, or medical
-        accompaniment.
+        You must need help with everyday tasks such as bathing, dressing, cooking, cleaning, laundry, shopping or going to the toilet.
+        A county social worker visits your home to decide which services you need and how many hours a month to approve.
+        The whole process can take up to 90 days.
+      source_url: https://www.solanocounty.gov/government/health-social-services-hss/older-disabled-adult-services/home-supportive-services

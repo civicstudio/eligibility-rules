@@ -7,16 +7,44 @@ agency_id: ssa
 service_type: benefit
 category: income-support
 description: |
-  SSI provides monthly payments to people with limited income and
-  resources who are disabled, blind, or age 65 or older.
+  SSI pays a monthly amount to people with little income and few savings who are 65 or older, blind or have a disability.
+  Children with disabilities can get SSI too.
+  The Social Security Administration runs SSI, and some states add a payment of their own.
 application_url: https://www.ssa.gov/benefits/ssi/
 source_urls:
-  - https://www.ssa.gov/ssi/eligibility-requirements
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/1382?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1382a?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1382b?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1382c?link-type=html
+  - https://www.govinfo.gov/link/uscode/8/1612?link-type=html
+  - https://www.govinfo.gov/link/uscode/8/1645?link-type=html
+  - https://www.ecfr.gov/current/title-20/section-416.202
+  - https://www.ecfr.gov/current/title-20/section-416.1205
+  - https://www.ecfr.gov/current/title-20/section-416.215
+  - https://www.ecfr.gov/current/title-20/section-416.1603
+  - https://www.ecfr.gov/current/title-20/section-416.1618
+  - https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The 2027 payment amounts ($1,029 for one person, $1,544 for a couple)
+    come from SSA's Federal Register notice of October 26, 2026. ssa.gov
+    refused automated requests (403), so the SSA pages
+    https://www.ssa.gov/oact/cola/SSI.html and
+    https://www.ssa.gov/ssi/eligibility-requirements were not read.
+    A person can confirm the figures there. Through December 2026 the
+    amounts are $994 and $1,491.
+  - >-
+    The noncitizen rule is simplified. Under 8 U.S.C. 1612(a)(2), most
+    qualified noncitizens can get SSI only in limited cases, such as green
+    card holders with 40 work credits, refugees and asylees during their
+    first 7 years, veterans and active-duty service members and their
+    families, and people who were lawfully here and receiving SSI on
+    August 22, 1996. No Pub. L. 119-21 change to SSI eligibility was found.
 
 ruleset:
   service_id: ssi
-  effective_date: 2024-01-01
+  effective_date: 2027-01-01
   rules:
     - id: age-or-disability
       key: eligibility_basis
@@ -26,48 +54,58 @@ ruleset:
         - disabled
         - blind
       requirement: required
-      label: Age/Disability Requirement
-      description: Must be 65+, disabled, or blind.
+      label: 65 or older, blind or disabled
+      description: |
+        You must be 65 or older, blind or have a disability.
+        Blind means your vision is 20/200 or worse in your better eye with glasses, or your field of vision is 20 degrees or less.
+        For adults, disability means a medical condition that keeps you from working and is expected to last at least 12 months or end in death.
+        For children, it means a condition that causes marked and severe limits on daily life for at least 12 months.
+      source_url: https://www.govinfo.gov/link/uscode/42/1382c?link-type=html
       any_of:
         - id: age-65
           key: age
           operator: greater_than_or_equal
           value: 65
-          description: Age 65 or older
+          description: You are 65 or older
         - id: is-disabled
           key: has_ssa_disability
           operator: equals
           value: true
-          description: Meets SSA disability criteria
+          description: You meet Social Security's definition of disability
         - id: is-blind
           key: is_legally_blind
           operator: equals
           value: true
-          description: Is legally blind
+          description: You are legally blind
 
     - id: income-limit
       key: countable_income
       operator: less_than_or_equal
-      value: 1971
+      value: 1029
       unit: dollars
       requirement: required
-      label: Income Limit
+      label: Monthly income
       description: |
-        Countable income must be below the Federal Benefit Rate
-        ($967/month for individuals, $1,450 for couples in 2025).
-      source_url: https://www.ssa.gov/oact/cola/SSI.html
+        Your countable income must be no more than $1,029 a month in 2027, or $1,544 for a couple.
+        Through December 2026 the limits are $994 and $1,491.
+        Not all income counts.
+        The first $20 of most income does not count.
+        The first $65 of your monthly earnings does not count, and only half of the rest counts.
+        Your SSI payment is the limit minus your countable income, and your state may add more.
+      source_url: https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027
 
     - id: resource-limit
-      key: countable_resources
+      key: countable_assets
       operator: less_than_or_equal
       value: 2000
       unit: dollars
       requirement: required
-      label: Resource Limit
+      label: Savings and other things you own
       description: |
-        Resources must be $2,000 or less for individuals
-        ($3,000 for couples).
-      source_url: https://www.ssa.gov/ssi/eligibility-requirements
+        The money and things you own that count must be worth $2,000 or less, or $3,000 for a couple.
+        Your home does not count.
+        Household goods, personal items and one car usually do not count.
+      source_url: https://www.ecfr.gov/current/title-20/section-416.1205#p-416.1205(c)
 
     - id: citizenship
       key: citizenship_status
@@ -77,10 +115,13 @@ ruleset:
         - us_national
         - certain_noncitizens
       requirement: required
-      label: Citizenship
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen, national, or meet specific
-        noncitizen requirements.
+        You must be a U.S. citizen or national, or a noncitizen who meets SSA's rules.
+        Green card holders usually need 40 work credits, which can include work by a spouse or parent.
+        Refugees and people granted asylum can get SSI for their first 7 years.
+        Veterans, active-duty service members and their spouses and children may also qualify.
+      source_url: https://www.govinfo.gov/link/uscode/8/1612?link-type=html
 
     - id: residency
       key: residency
@@ -89,13 +130,19 @@ ruleset:
         - US
         - northern_mariana_islands
       requirement: required
-      label: Residency
-      description: Must reside in the U.S. or Northern Mariana Islands.
+      label: Live in the U.S.
+      description: |
+        You must live in one of the 50 states, the District of Columbia or the Northern Mariana Islands.
+        Children of U.S. military members stationed abroad can also qualify.
+      source_url: https://www.ecfr.gov/current/title-20/section-416.1603#p-416.1603(c)
 
     - id: not-absent
       key: days_outside_us
       operator: less_than
       value: 30
       requirement: required
-      label: Continuous Presence
-      description: Cannot be absent from U.S. for 30+ consecutive days.
+      label: Not away from the U.S. for 30 days
+      description: |
+        You cannot get SSI for any full month you spend outside the U.S.
+        If you are away for 30 days in a row or more, you must be back for 30 days in a row before SSI starts again.
+      source_url: https://www.ecfr.gov/current/title-20/section-416.215

@@ -7,16 +7,64 @@ agency_id: dhcs
 service_type: benefit
 category: healthcare
 description: |
-  Medi-Cal is California's Medicaid program, providing free or low-cost
-  health coverage to eligible California residents with limited income.
+  Medi-Cal is California's Medicaid program.
+  It gives free or low-cost health coverage to Californians with low incomes.
+  You can apply through Covered California or your county.
 application_url: https://www.coveredca.com/
 source_urls:
-  - https://www.dhcs.ca.gov/services/medi-cal
-last_verified: 2026-01-13
+  - https://www.ecfr.gov/current/title-42/section-435.119
+  - https://www.ecfr.gov/current/title-42/section-435.603
+  - https://www.coveredca.com/pdfs/FPL-chart.pdf
+  - https://ebudget.ca.gov/2025-26/pdf/Enacted/BudgetSummary/HealthandHumanServices.pdf
+  - https://ebudget.ca.gov/2026-27/pdf/Enacted/BudgetSummary/HealthandHumanServices.pdf
+  - https://www.dhcs.ca.gov/services/medi-cal/eligibility/Pages/default.aspx
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    dhcs.ca.gov refused automated requests (a bot challenge page) on
+    2026-11-30, so no DHCS page or All County Welfare Directors Letter was
+    read. The income limits come from Covered California's October 2026
+    chart, which cites DHCS ACWDL 26-01. The 2026 changes come from the
+    Governor's enacted budget summaries. A person should confirm each rule
+    at https://www.dhcs.ca.gov/services/medi-cal/eligibility and in the
+    ACWDLs at https://www.dhcs.ca.gov/services/medi-cal/eligibility/Pages/ACWDL2026.aspx.
+  - >-
+    The enrollment freeze for undocumented adults 19 and older was enacted
+    "effective no sooner than January 1, 2026." Its actual start date, and
+    details such as any grace period to re-enroll after losing coverage and
+    whether pregnant people are exempt, were not confirmed. Check the DHCS
+    ACWDL that implements it.
+  - >-
+    The asset limit was reinstated January 1, 2026, at $130,000 for one
+    person plus $65,000 for each additional household member (2025-26
+    budget summary; the 2026-27 summary confirms it took effect). The
+    2026-27 budget lowers it to $21,000 for one person or $31,000 for a
+    couple, effective no sooner than July 1, 2027. Update the assets rule
+    then.
+  - >-
+    Changes scheduled for 2027 are not encoded yet: federal work and
+    community engagement requirements for adults in the expansion group
+    (January 1, 2027), six-month renewals for that group (2027-28),
+    shorter retroactive coverage (no sooner than January 1, 2027), monthly
+    premiums for adults 19 to 59 with unsatisfactory immigration status
+    (July 1, 2027, $30 rising to $50), the move to restricted-scope
+    coverage for some qualified noncitizens (July 1, 2027), and the end of
+    full-scope dental for adults with unsatisfactory immigration status
+    (delayed to July 1, 2027). Encode each when it takes effect, from the
+    DHCS letter that implements it.
+  - >-
+    The old rule that you cannot have other health coverage was removed.
+    No source read supports it: Medi-Cal can be combined with Medicare or
+    private insurance, and Medi-Cal then pays last. Confirm with DHCS if a
+    rule on other coverage should be added back.
+  - >-
+    Adults 65 and older and people with disabilities are covered under
+    separate non-MAGI programs with their own income rules, which were not
+    read. The adult income rule here covers ages 19 to 64.
 
 ruleset:
   service_id: medi-cal
-  effective_date: 2024-01-01
+  effective_date: 2026-01-01
   rules:
     - id: income-adults
       key: household_income_fpl
@@ -24,11 +72,23 @@ ruleset:
       value: 138
       unit: percent
       requirement: required
-      label: Income Limit (Adults)
+      label: Income limit for adults
       description: |
-        Adults 19-64 with income up to 138% FPL qualify.
-        Higher limits apply to children and pregnant women.
-      source_url: https://www.dhcs.ca.gov/services/medi-cal/eligibility
+        If you are 19 to 64, your household's income must be at or below 138% of the federal poverty level.
+        In 2026 that is about $1,836 a month for 1 person or $3,795 for a family of 4.
+        Children and pregnant people have higher limits, shown below.
+      source_url: https://www.coveredca.com/pdfs/FPL-chart.pdf
+      any_of:
+        - id: income-adults-is-child
+          key: age
+          operator: less_than
+          value: 19
+          description: You are under 19 (a higher limit applies)
+        - id: income-adults-is-pregnant
+          key: is_pregnant
+          operator: equals
+          value: true
+          description: You are pregnant (a higher limit applies)
 
     - id: income-children
       key: household_income_fpl
@@ -36,13 +96,17 @@ ruleset:
       value: 266
       unit: percent
       requirement: required
-      label: Income Limit (Children)
-      description: Children under 19 qualify up to 266% FPL.
-      conditions:
-        - id: is-child
+      label: Income limit for children
+      description: |
+        Children under 19 qualify with household income up to 266% of the federal poverty level.
+        In 2026 that is about $7,315 a month for a family of 4.
+      source_url: https://www.coveredca.com/pdfs/FPL-chart.pdf
+      any_of:
+        - id: income-children-is-adult
           key: age
-          operator: less_than
+          operator: greater_than_or_equal
           value: 19
+          description: You are 19 or older (the adult limit applies)
 
     - id: income-pregnant
       key: household_income_fpl
@@ -50,47 +114,87 @@ ruleset:
       value: 213
       unit: percent
       requirement: required
-      label: Income Limit (Pregnant)
-      description: Pregnant women qualify up to 213% FPL.
-      conditions:
-        - id: is-pregnant
+      label: Income limit if you are pregnant
+      description: |
+        If you are pregnant, you qualify with household income up to 213% of the federal poverty level.
+        In 2026 that is about $5,858 a month for a family of 4.
+        If your income is higher, up to 322%, you may qualify for the Medi-Cal Access Program instead.
+      source_url: https://www.coveredca.com/pdfs/FPL-chart.pdf
+      any_of:
+        - id: income-pregnant-not-pregnant
           key: is_pregnant
           operator: equals
-          value: true
+          value: false
+          description: You are not pregnant
+
+    - id: assets
+      key: countable_assets
+      operator: less_than_or_equal
+      value: 130000
+      unit: dollars
+      requirement: required
+      label: Asset limit for seniors and people with disabilities
+      description: |
+        Since January 1, 2026, if you qualify as a senior or a person with a disability, your countable assets must be $130,000 or less.
+        Add $65,000 for each additional person in your household.
+        The asset limit applies only to seniors and adults with disabilities.
+      source_url: https://ebudget.ca.gov/2025-26/pdf/Enacted/BudgetSummary/HealthandHumanServices.pdf
+      any_of:
+        - id: assets-not-senior-or-disabled
+          key: qualifies_as_aged_or_disabled
+          operator: equals
+          value: false
+          description: You are not applying as a senior or person with a disability
 
     - id: residency
       key: state_residency
       operator: equals
       value: CA
       requirement: required
-      label: California Residency
-      description: Must be a California resident.
+      label: Live in California
+      description: You must live in California.
+      source_url: https://www.ecfr.gov/current/title-42/section-435.403
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - permanent_resident
+        - us_national
+        - lawful_permanent_resident
         - refugee
         - asylee
+        - cuban_haitian_entrant
+        - cofa_resident
         - prucol
-        - undocumented_under_26
-        - undocumented_50_plus
+        - undocumented
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        California provides full-scope Medi-Cal to undocumented
-        residents under 26 or 50+ years old, regardless of
-        immigration status.
-      source_url: https://www.dhcs.ca.gov/services/medi-cal/eligibility/Pages/Medi-Cal-for-Immigrants.aspx
+        California offers full Medi-Cal to eligible people of any immigration status, with the limits below.
+        If you do not qualify for full coverage, you may still get restricted coverage for emergencies.
+      source_url: https://ebudget.ca.gov/2025-26/pdf/Enacted/BudgetSummary/HealthandHumanServices.pdf
 
-    - id: no-other-coverage
-      key: has_other_qualifying_coverage
-      operator: equals
-      value: false
+    - id: full-scope-enrollment-freeze
+      key: citizenship_status
+      operator: not_equals
+      value: undocumented
       requirement: required
-      label: No Other Coverage
+      label: Full coverage for undocumented adults
       description: |
-        Generally cannot have other qualifying health coverage
-        (some exceptions for Medicare dual eligibles).
+        Since 2026, adults 19 and older who are undocumented can no longer newly enroll in full Medi-Cal.
+        If you were already enrolled, you can keep your coverage.
+        Children under 19 can still enroll regardless of immigration status.
+        You may still get restricted coverage for emergencies.
+      source_url: https://ebudget.ca.gov/2025-26/pdf/Enacted/BudgetSummary/HealthandHumanServices.pdf
+      any_of:
+        - id: freeze-under-19
+          key: age
+          operator: less_than
+          value: 19
+          description: You are under 19
+        - id: freeze-already-enrolled
+          key: enrolled_in_full_scope_medi_cal
+          operator: equals
+          value: true
+          description: You already have full Medi-Cal

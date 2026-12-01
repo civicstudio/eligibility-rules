@@ -5,57 +5,93 @@ agency_id: vacaville-community-services
 service_type: assistance
 category: senior-services
 description: |
-  Vacaville Senior Services provides programs and resources for
-  older adults including meals, transportation, recreation, and
-  information and referral services.
-application_url: https://www.cityofvacaville.com/community-services/senior-services
+  The City of Vacaville runs the McBride Senior Center, which offers classes, events, health and wellness programs, meals and help finding services for older adults.
+  Lunches for people 60 and older are paid for in part by the federal Older Americans Act, and you are asked for a donation but never required to pay.
+application_url: https://www.cityofvacaville.gov/government/parks-and-recreation/recreation-programs/active-aging
 source_urls:
-  - https://www.cityofvacaville.com/community-services/senior-services
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/3002?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/3030c-2?link-type=html
+  - https://www.ecfr.gov/current/title-45/section-1321.87
+  - https://www.aaans.org/solano-resources
+  - https://www.solanocounty.gov/government/health-social-services-hss/older-disabled-adult-services/napa-solano-area-agency-aging
+  - https://www.cityofvacaville.gov/government/parks-and-recreation/recreation-programs/active-aging
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    cityofvacaville.gov refused automated requests (HTTP 403), so no city
+    page was read for this check. A search-engine excerpt of the city's
+    Active Aging page says McBride Senior Center programs are open to
+    people 50 and older, so the general age rule was changed from 60 to 50.
+    A person should open
+    https://www.cityofvacaville.gov/government/parks-and-recreation/recreation-programs/active-aging
+    in a browser, or call McBride Senior Center at (707) 469-6660, and
+    confirm the age, any membership fee and whether you must live in
+    Vacaville.
+  - >-
+    The residency rule is kept from the earlier version but was not
+    confirmed. Older Americans Act meal programs do not generally limit
+    service to city residents.
+  - >-
+    The lunch program's current days, provider and reservation rules were
+    not confirmed. A 2019 Solano County resource list and city resource
+    guide excerpts name McBride Senior Center as the lunch site; the
+    Napa/Solano Area Agency on Aging lists Innovative Health Solutions as
+    the county's congregate meal provider.
+  - >-
+    The ride program is not run by the city. The earlier version required
+    a mobility limitation; no source for that was found, so it was
+    removed. Faith in Action's own rider rules were not checked.
 
 ruleset:
   service_id: vacaville-senior-services
-  effective_date: 2024-01-01
+  effective_date: 2024-03-15
   rules:
     - id: age
       key: age
       operator: greater_than_or_equal
-      value: 60
+      value: 50
       requirement: required
-      label: Age Requirement
-      description: Must be 60 years of age or older.
+      label: Age 50 or older
+      description: |
+        McBride Senior Center programs are open to people 50 and older.
+        Lunches paid for by the Older Americans Act are for people 60 and older.
+      source_url: https://www.cityofvacaville.gov/government/parks-and-recreation/recreation-programs/active-aging
 
     - id: residency
       key: city_residency
       operator: equals
       value: vacaville
       requirement: required
-      label: Vacaville Residency
+      label: Live in or near Vacaville
       description: |
-        Must be a resident of Vacaville or surrounding service area.
+        The center serves people who live in Vacaville and the surrounding area.
+      source_url: https://www.cityofvacaville.gov/government/parks-and-recreation/recreation-programs/active-aging
 
     - id: congregate-meals
-      key: service_requested
-      operator: equals
-      value: congregate_meals
+      key: age
+      operator: greater_than_or_equal
+      value: 60
       requirement: optional
-      label: Congregate Meals
+      label: Senior lunches
       description: |
-        Congregate meal program available at senior center.
-        Suggested donation but no one turned away for inability to pay.
+        If you are 60 or older, you can eat a hot lunch with others at a senior meal site.
+        You will be asked for a donation, but you never have to pay, and no one asks about your income.
+      source_url: https://www.govinfo.gov/link/uscode/42/3030c-2?link-type=html
+      applies_when:
+        - id: wants-meals
+          key: service_requested
+          operator: equals
+          value: congregate_meals
+          description: You want senior lunches
 
     - id: transportation
       key: service_requested
       operator: equals
       value: transportation
       requirement: optional
-      label: Transportation Services
+      label: Rides to appointments and shopping
       description: |
-        Transportation available for medical appointments and
-        essential errands for qualifying seniors.
-      conditions:
-        - id: mobility-need
-          key: has_mobility_limitation
-          operator: equals
-          value: true
-          description: Has mobility limitation or no transportation
+        Volunteer drivers from Faith in Action give older adults rides to medical appointments and grocery shopping.
+        Call (707) 469-6675 to ask for a ride.
+        The Solano Transportation Authority also has travel help for older adults, people with disabilities and veterans.
+      source_url: https://www.aaans.org/solano-resources

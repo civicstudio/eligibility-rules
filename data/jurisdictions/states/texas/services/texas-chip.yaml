@@ -8,27 +8,53 @@ agency_id: hhsc
 service_type: benefit
 category: healthcare
 description: |
-  Texas CHIP provides low-cost health coverage for children in
-  families that earn too much to qualify for Medicaid but cannot
-  afford private insurance. Texas has one of the largest CHIP
-  programs in the country.
+  Texas CHIP gives low-cost health coverage to children
+  whose families earn too much for Medicaid
+  but not enough to easily afford private insurance.
+  When you apply, Texas checks your child for Medicaid first, then for CHIP.
+  Coverage lasts 12 months.
+  Families with income above 151% of the federal poverty level pay
+  an enrollment fee, and most families have small copays.
 application_url: https://www.yourtexasbenefits.com/
 source_urls:
-  - https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs/children-chip
-last_verified: 2026-03-16
+  - https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - https://www.ecfr.gov/current/title-42/section-457.805
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-110-general-policy
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-120-eligibility-qualifications
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-430-immigrationalien-status
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-1210-health-insurance
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-710-general-policy
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The Texas Works Handbook (D-121 and D-1723.5, revision 15-4) still says
+    a child who had job-based insurance in the last 90 days must wait 90 days,
+    with good-cause exceptions. Federal regulation 42 CFR 457.805(b), as amended
+    April 2, 2024, says a state may not impose a waiting period on a child who
+    was disenrolled from a group health plan. This file follows the regulation;
+    confirm with HHSC or a handbook update whether Texas still applies the wait.
+  - >-
+    Pub. L. 119-21, section 71109(b), applies the new Medicaid immigrant limits
+    to CHIP from Oct. 1, 2026, but keeps the option that covers lawfully residing
+    children, which Texas uses (handbook A-342). Texas's CHIP immigrant page
+    (D-430, revision 23-2) has not been revised since the law passed.
 
 ruleset:
   service_id: texas-chip
-  effective_date: 2024-01-01
+  effective_date: 2026-10-01
   rules:
     - id: age
       key: age
       operator: less_than
       value: 19
       requirement: required
-      label: Age Requirement
-      description: Must be under 19 years old.
-      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs/children-chip
+      label: Under 19
+      description: |
+        Your child must be under 19.
+        Pregnant women can get pregnancy coverage through CHIP Perinatal,
+        which has its own rules.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-120-eligibility-qualifications#D121
 
     - id: income
       key: household_income_fpl
@@ -36,53 +62,69 @@ ruleset:
       value: 201
       unit: percent
       requirement: required
-      label: Income Limit
+      label: Income limit
       description: |
-        Household income must be at or below 201% of the Federal
-        Poverty Level. Children in families with income above
-        Medicaid limits but below 201% FPL qualify for CHIP.
-      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs/children-chip
+        Your household income must be at or below 201% of the federal poverty level.
+        For a family of 3, that is $4,577 a month.
+        Texas subtracts 5% of the poverty level from your income first.
+        Your assets do not count.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs#C131.1
 
     - id: residency
       key: state_residency
       operator: equals
       value: TX
       requirement: required
-      label: Texas Residency
-      description: Must be a Texas resident.
+      label: Live in Texas
+      description: |
+        Your child must live in Texas, and you must plan to make Texas your home.
+        You do not need a fixed address.
+        Being out of state for less than 12 months does not change this.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-710-general-policy
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - permanent_resident
-        - refugee
-        - asylee
+        - us_national
+        - lawful_permanent_resident
+        - cuban_haitian_entrant
+        - cofa_resident
+        - lawfully_residing_child
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen or qualified immigrant.
-        Lawfully residing children can enroll without a waiting
-        period.
-      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip
+        Your child must be a U.S. citizen or national,
+        or live in the U.S. lawfully with a valid immigration status.
+        This includes green card holders, refugees, asylees and other qualified immigrants.
+        There is no waiting period, whatever your child's date of entry.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-430-immigrationalien-status
 
     - id: no-other-coverage
       key: has_other_qualifying_coverage
       operator: equals
       value: false
       requirement: required
-      label: No Other Coverage
+      label: No other health insurance
       description: |
-        Must not have had employer-sponsored health insurance
-        coverage in the past 90 days.
+        Your child cannot have CHIP and other health insurance at the same time.
+        If your child has insurance, you can switch to CHIP only if the premium
+        for your child is 5% or more of your net income,
+        or the family premium is 9.5% or more.
+        You must drop the other insurance before CHIP starts.
+        Children on Medicare cannot get CHIP.
+        Dental-only, vision-only and accident plans do not count.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-1210-health-insurance
 
     - id: not-medicaid-eligible
       key: qualifies_for_medicaid
       operator: equals
       value: false
       requirement: required
-      label: Not Medicaid Eligible
+      label: Not eligible for Medicaid
       description: |
-        Must not qualify for Medicaid. CHIP covers the gap between
-        Medicaid and private insurance affordability.
+        Your child must not qualify for Medicaid.
+        Texas checks Medicaid first.
+        If your child qualifies, they get Medicaid instead, which costs nothing.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-110-general-policy
