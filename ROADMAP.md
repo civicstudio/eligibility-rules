@@ -4,12 +4,14 @@ What's next, in priority order. Completed work is recorded in [PLAN.md](PLAN.md)
 
 ## Now
 
-- [ ] **US21**: Provider follows a repeatable method to add or verify a service
+- [x] **US21**: Provider follows a repeatable method to add or verify a service
   - As a Provider, I want a written method (guide plus starter prompt) for finding official sources, encoding rules and recording what I checked, so that anyone can add or verify a service the same way.
   - Done when: `docs/VERIFYING_SERVICES.md` and a starter prompt exist, and one service has been verified end to end with them.
+  - Done 2026-11-30: guide, starter prompt and `verify-service` skill; SNAP verified against 7 U.S.C. 2015 and 7 CFR 273.8–273.9.
 - [ ] **US22**: Seeker trusts that a service's rules are current
   - As a Seeker, I want each service to show its sources and when it was last checked, so that I can rely on what I read.
   - Done when: all existing services are re-verified against official sources, every rule cites a source, and CI flags services not checked in over a year.
+  - Progress: SNAP re-verified (1 of 24). `/rulesets/{id}.json` is now generated from the service YAML for all 24 services (it had been 4 hand-copied files, so 20 service pages linked to a missing file). Services can carry `verification_notes`, shown on the page as "Still being checked".
 - [ ] **US16**: Seeker searches services by keyword
   - As a Seeker, I want to search services by keyword, so that I can find programs without browsing the full hierarchy.
 

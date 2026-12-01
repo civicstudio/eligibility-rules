@@ -1,4 +1,5 @@
 require 'yaml'
+require 'json'
 
 module Jekyll
   class ServicePageGenerator < Generator
@@ -11,6 +12,7 @@ module Jekyll
 
       # Collect all services and jurisdictions for the index
       all_services = []
+      all_rulesets = []
       jurisdictions_hash = {}
 
       service_files.each do |file|
@@ -46,6 +48,19 @@ module Jekyll
         page = ServicePage.new(site, site.source, data, file, jurisdiction_name, jurisdiction_url)
         site.pages << page
 
+        # Publish the ruleset as JSON, generated from the same YAML as the page
+        if data['ruleset']
+          site.pages << RulesetJsonPage.new(site, data, relative_path)
+          all_rulesets << {
+            'service_id' => data['id'],
+            'name' => data['name'],
+            'jurisdiction' => jurisdiction_name,
+            'rule_count' => (data['ruleset']['rules'] || []).size,
+            'last_verified' => data['last_verified'],
+            'url' => "/rulesets/#{data['id']}.json"
+          }
+        end
+
         # Add to services index
         all_services << {
           'id' => data['id'],
@@ -62,6 +77,7 @@ module Jekyll
 
       # Sort services by name and store in site.data for use in templates
       site.data['services'] = all_services.sort_by { |s| s['name'].downcase }
+      site.data['rulesets'] = all_rulesets.sort_by { |r| r['name'].downcase }
 
       # Sort jurisdictions by level then name
       level_order = { 'federal' => 0, 'state' => 1, 'county' => 2, 'city' => 3 }
@@ -89,6 +105,29 @@ module Jekyll
     end
   end
 
+  # /rulesets/{service-id}.json: the service's ruleset, plus what a consumer
+  # needs to judge it (name, jurisdiction, sources, when it was last checked).
+  class RulesetJsonPage < PageWithoutAFile
+    def initialize(site, data, relative_path)
+      super(site, site.source, 'rulesets', "#{data['id']}.json")
+      # Same top-level shape as before (service_id, effective_date, rules),
+      # with provenance fields alongside.
+      payload = {
+        'service_id' => data['id'],
+        'name' => data['name'],
+        'jurisdiction_id' => data['jurisdiction_id']
+      }.merge(data['ruleset']).merge(
+        'last_verified' => data['last_verified']&.to_s,
+        'verification_notes' => data['verification_notes'],
+        'source_urls' => data['source_urls'],
+        'data_path' => "data/jurisdictions/#{relative_path}"
+      ).compact
+      self.content = JSON.pretty_generate(JSON.parse(payload.to_json)) + "\n"
+      self.data['layout'] = nil
+      self.data['sitemap'] = false
+    end
+  end
+
   class ServicePage < Page
     # Deterministic key order for YAML attributes
     ATTRIBUTE_ORDER = %w[
@@ -103,6 +142,7 @@ module Jekyll
       application_url
       source_urls
       last_verified
+      verification_notes
       ruleset
     ].freeze
 
@@ -130,6 +170,7 @@ module Jekyll
       self.data['application_url'] = data['application_url']
       self.data['source_urls'] = data['source_urls']
       self.data['last_verified'] = data['last_verified']
+      self.data['verification_notes'] = data['verification_notes']
       self.data['ruleset'] = data['ruleset']
       self.data['jurisdiction'] = jurisdiction_name
       self.data['jurisdiction_url'] = jurisdiction_url

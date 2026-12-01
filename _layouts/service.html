@@ -376,6 +376,21 @@ layout: default
         </div>
         {% endif %}
 
+        <!-- Still being checked -->
+        {% if page.verification_notes %}
+        <div class="rounded-xl border border-accent-300 bg-accent-50 p-6">
+          <h2 class="text-lg font-semibold text-gray-900 mb-2">Still being checked</h2>
+          <p class="text-sm text-gray-600 mb-3">
+            These details have not yet been confirmed from an official source.
+          </p>
+          <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
+            {% for note in page.verification_notes %}
+            <li>{{ note }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
         <!-- Edit -->
         <div class="rounded-xl bg-gray-50 p-6">
           <h2 class="text-lg font-semibold text-gray-900 mb-2">Contribute</h2>

@@ -6,6 +6,9 @@ Thank you for your interest in contributing to open government eligibility data.
 
 ### Adding or Updating Eligibility Rules
 
+Start with [docs/VERIFYING_SERVICES.md](docs/VERIFYING_SERVICES.md), the step-by-step method for finding official sources, encoding rules and recording what you checked.
+To work with an AI assistant, use the [starter prompt](docs/prompts/verify-service.md).
+
 1. **Fork the repository** on GitHub
 2. **Create a branch** for your changes
 3. **Add or edit YAML files** in the appropriate directory
@@ -123,12 +126,15 @@ Use these standardized keys when possible:
 | `household_income_fpl` | number | Household income as % of FPL |
 | `household_income` | number | Household income in dollars |
 | `countable_assets` | number | Countable resources in dollars |
-| `citizenship_status` | string | us_citizen, permanent_resident, etc. |
+| `citizenship_status` | string | us_citizen, us_national, lawful_permanent_resident, cuban_haitian_entrant, cofa_resident, etc. |
 | `state_residency` | string | State abbreviation (CA, TX, etc.) |
 | `county_residency` | string | County name |
 | `has_disability` | boolean | Has qualifying disability |
 | `has_dependent_child` | boolean | Has dependent child |
 | `is_pregnant` | boolean | Currently pregnant |
+| `has_child_under_14` | boolean | Responsible for a child under 14 in the household |
+| `is_american_indian` | boolean | Indian, Urban Indian or California Indian as defined in 25 U.S.C. 1603 and 1679 |
+| `work_hours_per_week` | number | Hours of work or work-program participation per week |
 
 ### Validation
 

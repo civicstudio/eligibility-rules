@@ -61,7 +61,7 @@ curl {{ site.url }}/rulesets/calfresh.json</code></pre>
   <!-- Rulesets List -->
   <div class="mb-8">
     <h2 class="text-xl font-semibold text-gray-900 mb-4">Available Rulesets</h2>
-    <p class="text-sm text-gray-500 mb-6">{{ site.rulesets.size }} rulesets available</p>
+    <p class="text-sm text-gray-500 mb-6">{{ site.data.rulesets.size }} rulesets available</p>
 
     <div class="border border-gray-200 rounded-xl overflow-hidden">
       <table class="min-w-full divide-y divide-gray-200">
@@ -82,28 +82,28 @@ curl {{ site.url }}/rulesets/calfresh.json</code></pre>
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
-          {% for ruleset in site.rulesets %}
+          {% for ruleset in site.data.rulesets %}
           <tr class="hover:bg-gray-50">
             <td class="px-6 py-4">
               <a
                 href="/services/{{ ruleset.service_id }}/"
                 class="text-primary-600 hover:text-primary-500 font-medium"
               >
-                {{ ruleset.ruleset.name }}
+                {{ ruleset.name }}
               </a>
             </td>
             <td class="px-6 py-4 text-sm text-gray-500">
-              {{ ruleset.ruleset.jurisdiction_id | capitalize }}
+              {{ ruleset.jurisdiction }}
             </td>
             <td class="px-6 py-4 text-sm text-gray-500">
-              {{ ruleset.ruleset.rules.size }} rules
+              {{ ruleset.rule_count }} rules
             </td>
             <td class="px-6 py-4">
               <a
                 href="{{ ruleset.url }}"
                 class="inline-flex items-center gap-1.5 text-sm font-mono text-gray-700 bg-gray-100 px-2 py-1 rounded hover:bg-gray-200"
               >
-                /rulesets/{{ ruleset.name }}.json
+                /rulesets/{{ ruleset.service_id }}.json
                 <svg
                   class="size-4 text-gray-400"
                   fill="none"

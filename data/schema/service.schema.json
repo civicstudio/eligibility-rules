@@ -74,6 +74,13 @@
       "type": "string",
       "format": "date",
       "description": "Date when the service information was last verified"
+    },
+    "verification_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Facts not yet confirmed from an official source, or where sources disagree; shown to readers on the service page"
     }
   }
 }
