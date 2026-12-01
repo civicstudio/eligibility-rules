@@ -17,7 +17,7 @@ Follow `docs/VERIFYING_SERVICES.md` exactly. In short:
 2. Read each source yourself. Encode what you read there, never from memory. Treat unofficial sites as leads, and flag any figure taken from one in `verification_notes`. If a site blocks automated access, use an official mirror (govinfo.gov, the eCFR API with `--compressed`, the Federal Register) or ask me to paste the page. Do not work around the block.
 3. Write each rule with a `source_url` pointing to the exact section. Write `label` and `description` in plain language for the person applying.
 4. Set `last_verified` to today, set `effective_date` to when the newest rule took effect, and list in `verification_notes` anything you could not confirm, saying where to check it.
-5. Run `npm run validate` and fix any errors.
+5. Run `npm test` and fix any errors. If a rule covers only some people, use `applies_when` (see CONTRIBUTING.md).
 
 When you finish, report:
 

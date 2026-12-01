@@ -5,17 +5,43 @@ agency_id: cms
 service_type: benefit
 category: healthcare
 description: |
-  Federal health insurance program for people 65 or older,
-  certain younger people with disabilities, and people with
-  End-Stage Renal Disease.
+  Medicare is federal health insurance for people 65 and older.
+  It also covers some younger people with disabilities, ALS (Lou Gehrig's disease) or permanent kidney failure.
+  Part A covers hospital care, and Part B covers doctors and outpatient care.
 application_url: https://www.medicare.gov/sign-up-change-plans/how-do-i-get-parts-a-b
 source_urls:
-  - https://www.medicare.gov/basics/get-started-with-medicare/medicare-basics/who-can-get-medicare
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/426?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/426-1?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1395o?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1395i-2?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/414?link-type=html
+  - https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - https://www.ecfr.gov/current/title-42/section-406.10
+  - https://www.ecfr.gov/current/title-42/section-406.12
+  - https://www.ecfr.gov/current/title-42/section-406.13
+  - https://www.ecfr.gov/current/title-42/section-406.20
+  - https://www.ecfr.gov/current/title-42/section-407.10
+  - https://www.federalregister.gov/documents/2026/11/09/2026-22743/medicare-and-medicaid-programs-cy-2027-payment-policies-under-the-physician-fee-schedule-and-other
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The citizenship and immigration rule follows section 1899C of the
+    Social Security Act (42 U.S.C. 1395mmm), added by Pub. L. 119-21
+    section 71201. It has applied to new enrollees since July 4, 2025.
+    People already enrolled on that date who do not meet it lose Medicare
+    on January 4, 2027 (18 months later). The govinfo U.S. Code (2024
+    edition) does not include the section yet, so it was read from the
+    public law. CMS's matching rule (91 FR 70992, November 9, 2026) takes
+    effect January 1, 2027; eCFR shows it as a pending amendment to
+    42 CFR 406 and 407. Re-check those sections after January 1, 2027.
+  - >-
+    The old source page on medicare.gov ("Who can get Medicare") now
+    returns 404 and was dropped. A person may want to add the current
+    medicare.gov eligibility page once its address is found.
 
 ruleset:
   service_id: medicare
-  effective_date: 2024-01-01
+  effective_date: 2025-07-04
   rules:
     - id: age-or-disability
       key: medicare_eligibility_basis
@@ -26,51 +52,62 @@ ruleset:
         - als
         - esrd
       requirement: required
-      label: Eligibility Basis
+      label: Age, disability or kidney failure
       description: |
-        Must be 65+, received SSDI for 24 months, have ALS,
-        or have End-Stage Renal Disease.
+        You can get Medicare if one of these is true.
+        You are 65 or older.
+        You have received Social Security or Railroad Retirement disability benefits for 24 months.
+        You have ALS, in which case Medicare starts as soon as your disability benefits start.
+        You have permanent kidney failure that needs dialysis or a transplant, and you have enough work history under Social Security, or you are the spouse or dependent child of someone who does.
+      source_url: https://www.govinfo.gov/link/uscode/42/426?link-type=html
       any_of:
         - id: age-65
           key: age
           operator: greater_than_or_equal
           value: 65
-          description: Age 65 or older
+          description: You are 65 or older
         - id: ssdi-24-months
           key: ssdi_months_received
           operator: greater_than_or_equal
           value: 24
-          description: Received SSDI for 24+ months
+          description: You have received disability benefits for 24 months or more
         - id: has-als
           key: has_als
           operator: equals
           value: true
-          description: Diagnosed with ALS (Lou Gehrig's disease)
+          description: You have ALS (Lou Gehrig's disease)
         - id: has-esrd
           key: has_esrd
           operator: equals
           value: true
-          description: Has End-Stage Renal Disease
+          description: You have permanent kidney failure (end-stage renal disease)
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - lawful_permanent_resident_5_years
+        - us_national
+        - lawful_permanent_resident
+        - cuban_haitian_entrant
+        - cofa_resident
       requirement: required
-      label: Citizenship/Residency
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen or lawful permanent resident
-        for at least 5 continuous years.
+        You must be a U.S. citizen or national, a lawful permanent resident (green card holder), a Cuban or Haitian entrant, or a citizen of a Compact of Free Association country living lawfully in the U.S.
+        Other immigrants, including refugees and people granted asylum, cannot get Medicare unless they also have one of these statuses.
+        If you are a green card holder buying Part A or Part B without enough work history, you must also have lived in the U.S. for the last 5 years in a row.
+        If you were enrolled on July 4, 2025 and do not meet this rule, your Medicare ends on January 4, 2027.
+      source_url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
 
     - id: work-history
       key: medicare_work_credits
       operator: greater_than_or_equal
       value: 40
-      requirement: required
-      label: Work History (Premium-Free Part A)
+      requirement: optional
+      label: Work history for Part A without a premium
       description: |
-        For premium-free Part A, you or your spouse must have
-        worked and paid Medicare taxes for at least 10 years.
-      source_url: https://www.medicare.gov/basics/get-started-with-medicare/medicare-basics/who-can-get-medicare
+        You get Part A without a monthly premium if you or your spouse can get Social Security or Railroad Retirement benefits.
+        For most people that means about 10 years of work (40 credits) paying Social Security taxes.
+        If you do not have enough work history, you can still buy Part A and enroll in Part B by paying a monthly premium.
+      source_url: https://www.govinfo.gov/link/uscode/42/426?link-type=html

@@ -7,18 +7,30 @@ agency_id: usda-fns
 service_type: benefit
 category: food-assistance
 description: |
-  WIC provides supplemental foods, health care referrals, and
-  nutrition education for low-income pregnant, breastfeeding,
-  and non-breastfeeding postpartum women, and to infants and
-  children up to age 5.
+  WIC gives healthy foods, nutrition advice, breastfeeding support and referrals to health care.
+  It serves people who are pregnant or recently had a baby, and infants and children under 5.
+  States and tribal organizations run WIC under federal rules.
+  Apply at a local WIC office in the state where you live.
 application_url: https://www.fns.usda.gov/wic/wic-how-apply
 source_urls:
+  - https://www.govinfo.gov/link/uscode/42/1786?link-type=html
+  - https://www.ecfr.gov/current/title-7/section-246.7
+  - https://www.ecfr.gov/current/title-7/section-246.2
+  - https://www.federalregister.gov/documents/2026/04/29/2026-08323/special-supplemental-nutrition-program-for-women-infants-and-children-wic-2026-2027-income-eligibility-guidelines
   - https://www.fns.usda.gov/wic/wic-eligibility-requirements
-last_verified: 2026-01-13
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    States may set their WIC income limit lower than 185% of the poverty
+    guidelines, but not below 100% (7 CFR 246.7(d)(1)). Almost all use 185%;
+    check with your state WIC agency.
+  - >-
+    The statute was read from the 2024 edition of the U.S. Code on govinfo.gov.
+    Pub. L. 119-21 (July 4, 2025) was searched and does not amend 42 U.S.C. 1786.
 
 ruleset:
   service_id: wic
-  effective_date: 2024-01-01
+  effective_date: 2026-07-01
   rules:
     - id: categorical
       key: wic_category
@@ -30,36 +42,42 @@ ruleset:
         - infant
         - child_under_5
       requirement: required
-      label: Categorical Eligibility
+      label: Who WIC serves
       description: |
-        Must be pregnant, postpartum (up to 6 months), breastfeeding
-        (up to 1 year), an infant (under 1), or child under 5.
+        WIC is for people in one of these groups:
+        You are pregnant.
+        You had a baby or your pregnancy ended in the last 6 months.
+        You are breastfeeding a baby under 1 year old.
+        An infant under 1 year old.
+        A child from their first birthday up to their fifth birthday.
+        A parent or guardian applies for an infant or child.
+      source_url: https://www.ecfr.gov/current/title-7/section-246.2
       any_of:
-        - id: pregnant
+        - id: categorical-pregnant
           key: is_pregnant
           operator: equals
           value: true
-          description: Currently pregnant
-        - id: postpartum
+          description: You are pregnant
+        - id: categorical-postpartum
           key: months_postpartum
           operator: less_than_or_equal
           value: 6
-          description: Within 6 months postpartum
-        - id: breastfeeding
+          description: Your pregnancy ended within the last 6 months
+        - id: categorical-breastfeeding
           key: is_breastfeeding
           operator: equals
           value: true
-          description: Currently breastfeeding (up to 1 year)
-        - id: infant
+          description: You are breastfeeding a baby under 1 year old
+        - id: categorical-infant
           key: age_months
           operator: less_than
           value: 12
-          description: Infant under 12 months
-        - id: child
+          description: An infant under 12 months old
+        - id: categorical-child
           key: age
           operator: less_than
           value: 5
-          description: Child under 5 years old
+          description: A child under 5 years old
 
     - id: income
       key: household_income_fpl
@@ -67,25 +85,61 @@ ruleset:
       value: 185
       unit: percent
       requirement: required
-      label: Income Limit
+      label: Household income
       description: |
-        Household income must be at or below 185% of the
-        Federal Poverty Level.
-      source_url: https://www.fns.usda.gov/wic/wic-eligibility-requirements
+        Your household's income before taxes must be at or below 185% of the federal poverty guidelines for your household size.
+        The limits in effect from July 1, 2026 to June 30, 2027 are higher in Alaska and Hawaii.
+        If you are pregnant, each unborn baby counts as a member of your household.
+        You automatically meet the income rule if you get SNAP, Medicaid or TANF, or if someone in your family gets TANF, or a pregnant woman or infant in your family gets Medicaid.
+        Some military housing and cost-of-living allowances, and combat pay, do not count as income.
+      source_url: https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)
+      any_of:
+        - id: income-snap
+          key: receives_snap
+          operator: equals
+          value: true
+          description: You get SNAP
+        - id: income-medicaid
+          key: receives_medicaid
+          operator: equals
+          value: true
+          description: You get Medicaid, or a pregnant woman or infant in your family does
+        - id: income-tanf
+          key: receives_tanf
+          operator: equals
+          value: true
+          description: You or someone in your family gets TANF
 
     - id: residency
       key: state_residency
       operator: exists
       requirement: required
-      label: State Residency
-      description: Must be a resident of the state where applying.
+      label: Live in the state
+      description: |
+        You must live in the state (or tribal service area) where you apply.
+        There is no minimum time you must have lived there.
+        You will be asked for proof of where you live and who you are.
+        If you have no proof, for example because you are homeless or a migrant farmworker, you can confirm it in writing.
+      source_url: https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(c)
 
     - id: nutritional-risk
       key: has_nutritional_risk
       operator: equals
       value: true
       requirement: required
-      label: Nutritional Risk
+      label: Nutrition need
       description: |
-        Must be determined to be at nutritional risk by a health
-        professional (medical or dietary risk factors).
+        A health professional at the WIC clinic must find that you or your child has a nutrition need.
+        This is based on a short check of height, weight and usually a blood test for anemia, plus questions about health and diet.
+        The clinic can use measurements from your own doctor.
+      source_url: https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(e)
+
+    - id: citizenship
+      key: citizenship_status
+      operator: exists
+      requirement: optional
+      label: Citizenship or immigration status
+      description: |
+        Federal WIC rules do not require you to be a U.S. citizen.
+        A state or tribal WIC agency may choose to limit WIC to citizens, nationals and qualified immigrants, and must tell USDA if it does.
+      source_url: https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(c)(3)

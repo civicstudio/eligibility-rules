@@ -35,6 +35,7 @@ class ValidationEngine {
       passed: [],
       failed: [],
       skipped: [],
+      not_applicable: [],
       data: ruleset
     };
 
@@ -62,6 +63,33 @@ class ValidationEngine {
   evaluateRule(rule, attributes, result) {
     const key = rule.key;
     const value = attributes[key];
+
+    // applies_when gates the whole rule: when any gate is false the rule
+    // doesn't apply to this person (e.g. a work rule for ages 18-64 says
+    // nothing about someone who is 70). A gate whose attribute is missing
+    // leaves the rule undecided.
+    if (rule.applies_when && rule.applies_when.length > 0) {
+      const missing = rule.applies_when.find(gate => attributes[gate.key] === undefined);
+      if (missing) {
+        if (rule.requirement !== 'optional') {
+          result.skipped.push({
+            id: rule.id,
+            key: missing.key,
+            label: rule.label,
+            reason: 'missing_attribute',
+            message: `Missing attribute needed to tell whether this applies: ${missing.key}`
+          });
+        }
+        return;
+      }
+      const applies = rule.applies_when.every(gate =>
+        this.evaluateCondition(gate, attributes[gate.key], attributes)
+      );
+      if (!applies) {
+        result.not_applicable.push({ id: rule.id, key: rule.key, label: rule.label });
+        return;
+      }
+    }
 
     // Check if attribute exists
     if (value === undefined && rule.operator !== 'not_exists') {

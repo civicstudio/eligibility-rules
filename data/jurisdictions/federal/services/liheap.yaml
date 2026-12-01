@@ -3,20 +3,42 @@ name: Low Income Home Energy Assistance Program
 alternate_names:
   - LIHEAP
 jurisdiction_id: united-states
-agency_id: hud
+agency_id: hhs-acf
 service_type: assistance
 category: utilities
 description: |
-  LIHEAP helps low-income households with their home energy bills,
-  energy crises, weatherization, and minor energy-related home repairs.
+  LIHEAP helps households with low incomes pay to heat and cool their homes.
+  It can help with energy bills, energy emergencies such as a shutoff notice, and low-cost weatherization and energy-related repairs.
+  Each state (and many tribes and territories) runs its own LIHEAP program with federal money, so it sets its own income limit, benefit amounts and application season.
+  The rules here are the federal limits every state program must stay within.
+  Apply through your state or local energy assistance office.
 application_url: https://www.acf.hhs.gov/ocs/programs/liheap
 source_urls:
-  - https://www.acf.hhs.gov/ocs/low-income-home-energy-assistance-program-liheap
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/8624?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/8622?link-type=html
+  - https://www.govinfo.gov/link/uscode/8/1611?link-type=html
+  - https://www.govinfo.gov/link/uscode/8/1641?link-type=html
+  - https://www.federalregister.gov/documents/2025/07/14/2025-13118/personal-responsibility-and-work-opportunity-reconciliation-act-of-1996-prwora-interpretation-of-federal-public-benefit
+  - https://www.acf.hhs.gov/ocs/programs/liheap
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The citizenship rule follows 8 U.S.C. 1611(a) and HHS's list of programs
+    that provide a "Federal public benefit," which has included LIHEAP since
+    1998 and is repeated in HHS's July 14, 2025 notice (90 FR 31232).
+    How states treat household members without qualifying status (for
+    example, counting only eligible members) is set by state policy and HHS
+    guidance that was not read. Litigation over the 2025 notice was not
+    checked; confirm current HHS guidance at https://www.acf.hhs.gov/ocs/programs/liheap.
+  - >-
+    acf.hhs.gov did not return its pages to automated requests, so HHS's
+    LIHEAP guidance and the yearly state median income table were not read.
+    The statute was read from the 2024 edition of the U.S. Code on govinfo.gov;
+    Pub. L. 119-21 (July 4, 2025) was searched and does not amend 42 U.S.C. 8621-8630.
 
 ruleset:
   service_id: liheap
-  effective_date: 2024-01-01
+  effective_date: 2024-03-09
   rules:
     - id: income
       key: household_income_fpl
@@ -24,55 +46,105 @@ ruleset:
       value: 150
       unit: percent
       requirement: required
-      label: Income Limit
+      label: Household income
       description: |
-        Household income must be at or below 150% of the Federal
-        Poverty Level (or 60% of state median income, whichever higher).
-      source_url: https://www.acf.hhs.gov/ocs/low-income-home-energy-assistance-program-liheap
+        Your household's income must be at or below 150% of the federal poverty guidelines, or 60% of your state's median income if that is higher.
+        This is the most a state can allow; your state may set a lower limit.
+        A state cannot turn you down because of income if your income is below 110% of the poverty guidelines.
+        A state may also accept you without an income test if someone in your household gets TANF, SSI, SNAP, or certain veterans' pension or survivor benefits.
+      source_url: https://www.govinfo.gov/link/uscode/42/8624?link-type=html
+      any_of:
+        - id: income-state-median
+          key: household_income_smi
+          operator: less_than_or_equal
+          value: 60
+          description: Your household income is at or below 60% of your state's median income
+        - id: income-receives-tanf
+          key: receives_tanf
+          operator: equals
+          value: true
+          description: Someone in your household gets TANF
+        - id: income-receives-ssi
+          key: receives_ssi
+          operator: equals
+          value: true
+          description: Someone in your household gets SSI
+        - id: income-receives-snap
+          key: receives_snap
+          operator: equals
+          value: true
+          description: Someone in your household gets SNAP
+        - id: income-receives-va-pension
+          key: receives_va_needs_based_pension
+          operator: equals
+          value: true
+          description: Someone in your household gets certain needs-based veterans' or survivors' pension payments
 
     - id: residency
       key: state_residency
       operator: exists
       requirement: required
-      label: State Residency
-      description: Must be a resident of the state where applying.
+      label: Live in the state
+      description: |
+        You must live in the state (or tribal or territory service area) where you apply.
+      source_url: https://www.govinfo.gov/link/uscode/42/8624?link-type=html
 
     - id: responsible-for-energy
       key: responsible_for_energy_costs
       operator: equals
       value: true
       requirement: required
-      label: Energy Cost Responsibility
+      label: You pay for heating or cooling
       description: |
-        Must be responsible for home energy costs, either directly
-        or included in rent.
+        Your household must pay for heating or cooling your home.
+        This counts whether you pay the energy bill directly or the cost is included in your rent.
+        A household is the people who live together and share energy costs.
+      source_url: https://www.govinfo.gov/link/uscode/42/8622?link-type=html
+
+    - id: citizenship
+      key: citizenship_status
+      operator: in
+      values:
+        - us_citizen
+        - us_national
+        - qualified_alien
+        - cofa_resident
+      requirement: required
+      label: Citizenship or immigration status
+      description: |
+        The person getting help must be a U.S. citizen or national, or a qualified immigrant.
+        Qualified immigrants include green card holders, refugees, people granted asylum, Cuban and Haitian entrants, people paroled in for at least a year, and citizens of Compact of Free Association countries living here lawfully.
+        Your state decides how household members without qualifying status are counted.
+      source_url: https://www.govinfo.gov/link/uscode/8/1611?link-type=html
 
     - id: priority-households
       key: household_priority
       operator: in
       values:
-        - elderly
-        - disabled
-        - young_child
+        - frail_older_member
+        - disabled_member
+        - very_young_child
         - high_energy_burden
       requirement: optional
-      label: Priority Households
+      label: Households that get priority
       description: |
-        Priority given to households with elderly members, disabled
-        members, young children, or high energy burden.
+        States must give the most help to households with the lowest incomes and the highest energy costs compared to income.
+        States must reach out especially to households with older people, people with disabilities, very young children, or high energy bills.
+        Your state defines the ages and amounts.
+      source_url: https://www.govinfo.gov/link/uscode/42/8624?link-type=html
       any_of:
-        - id: has-elderly
-          key: has_member_age_60_plus
+        - id: priority-older
+          key: has_frail_older_member
           operator: equals
           value: true
-          description: Has household member 60+
-        - id: has-disabled
-          key: has_disabled_member
+          description: Someone in your household is a frail older person
+        - id: priority-disabled
+          key: has_disability
           operator: equals
           value: true
-          description: Has disabled household member
-        - id: has-young-child
-          key: has_child_under_6
+          description: Someone in your household has a disability
+        - id: priority-young-child
+          key: has_very_young_child
           operator: equals
           value: true
-          description: Has child under 6
+          description: A very young child lives in your household

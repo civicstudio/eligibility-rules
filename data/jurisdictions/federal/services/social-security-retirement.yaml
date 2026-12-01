@@ -8,35 +8,68 @@ agency_id: ssa
 service_type: benefit
 category: income-support
 description: |
-  Monthly retirement benefits for workers who have paid into
-  Social Security through payroll taxes.
+  Social Security pays you a monthly retirement benefit if you worked and paid Social Security taxes long enough.
+  You can start as early as 62, but your monthly amount is lower if you start before your full retirement age.
+  Full retirement age is 67 for anyone born in 1960 or later.
 application_url: https://www.ssa.gov/benefits/retirement/
 source_urls:
-  - https://www.ssa.gov/benefits/retirement/planner/agereduction.html
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/402?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/414?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/416?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/433?link-type=html
+  - https://www.ecfr.gov/current/title-20/section-404.110
+  - https://www.ecfr.gov/current/title-20/section-404.143
+  - https://www.ecfr.gov/current/title-20/section-404.310
+  - https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The 2027 amount for one work credit ($1,970) comes from SSA's Federal
+    Register notice of October 26, 2026. ssa.gov refused automated requests
+    (403), so https://www.ssa.gov/oact/cola/QC.html and
+    https://www.ssa.gov/benefits/retirement/planner/credits.html were not
+    read. A person can confirm the figure there. In 2026 one credit takes
+    $1,890.
+  - >-
+    No Pub. L. 119-21 change to who can get retirement benefits was found.
+    CMS notes that the law left the lawful-presence rule for Social Security
+    payments (42 U.S.C. 402(y)) unchanged, even though it narrowed Medicare
+    (91 FR 70992, November 9, 2026).
 
 ruleset:
   service_id: social-security-retirement
-  effective_date: 2024-01-01
+  effective_date: 2027-01-01
   rules:
     - id: age-minimum
       key: age
       operator: greater_than_or_equal
       value: 62
       requirement: required
-      label: Minimum Age
-      description: Must be at least 62 years old to claim benefits.
+      label: 62 or older
+      description: |
+        You must be at least 62 to start retirement benefits.
+        If you start before your full retirement age, your monthly amount is lower.
+        Full retirement age is 67 for anyone born in 1960 or later.
+      source_url: https://www.ecfr.gov/current/title-20/section-404.310
 
     - id: work-credits
       key: social_security_credits
       operator: greater_than_or_equal
       value: 40
       requirement: required
-      label: Work Credits
+      label: About 10 years of work
       description: |
-        Must have earned at least 40 Social Security credits
-        (approximately 10 years of work).
-      source_url: https://www.ssa.gov/benefits/retirement/planner/credits.html
+        You need 40 work credits from jobs where you paid Social Security taxes.
+        That is about 10 years of work.
+        In 2027 you earn one credit for each $1,970 you make, up to 4 a year.
+        If you worked in a country that has a Social Security agreement with the U.S., your work there may count toward the 40.
+      source_url: https://www.govinfo.gov/link/uscode/42/414?link-type=html
+      any_of:
+        - id: has-totalization-agreement
+          key: has_totalization_agreement
+          operator: equals
+          value: true
+          description: You have work credit in a country with a Social Security agreement with the U.S.
 
     - id: citizenship-or-residency
       key: citizenship_status
@@ -44,18 +77,12 @@ ruleset:
       values:
         - us_citizen
         - us_national
-        - lawful_permanent_resident
+        - lawfully_present_noncitizen
       requirement: required
-      label: Citizenship/Status
-      description: Must be a U.S. citizen, national, or lawful resident.
-      any_of:
-        - id: is-citizen
-          key: citizenship_status
-          operator: equals
-          value: us_citizen
-          description: U.S. citizen
-        - id: is-resident-with-totalization
-          key: has_totalization_agreement
-          operator: equals
-          value: true
-          description: Has totalization agreement coverage
+      label: Citizenship or lawful presence
+      description: |
+        You do not have to be a citizen to get retirement benefits.
+        If you are not a citizen and live in the U.S., you must be lawfully present for each month you are paid.
+        If you are not a citizen and live outside the U.S. for more than 6 months in a row, payments usually stop until you return, with some exceptions.
+        Work credits you earned as a noncitizen count only if you had a Social Security number that allowed work, or were here on certain business or crew visas.
+      source_url: https://www.govinfo.gov/link/uscode/42/402?link-type=html

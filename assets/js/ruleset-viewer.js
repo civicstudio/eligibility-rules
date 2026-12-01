@@ -107,6 +107,15 @@ class RulesetViewer {
           </div>
         ` : ''}
 
+        ${rule.applies_when && rule.applies_when.length > 0 ? `
+          <div class="rule-nested">
+            <p class="rule-nested-intro">This applies only when:</p>
+            <ol class="rules-list rules-list--nested">
+              ${rule.applies_when.map((c, i) => this.renderRule(c, i + 1, depth + 1)).join('')}
+            </ol>
+          </div>
+        ` : ''}
+
         ${rule.conditions && rule.conditions.length > 0 ? `
           <div class="rule-nested">
             <p class="rule-nested-intro">AND must also satisfy:</p>

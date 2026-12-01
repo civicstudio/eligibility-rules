@@ -8,36 +8,81 @@ agency_id: hhsc
 service_type: benefit
 category: healthcare
 description: |
-  Texas Medicaid provides health coverage to eligible low-income
-  residents. Texas has not expanded Medicaid under the ACA, so
-  eligibility is limited to specific categories: children, pregnant
-  women, parents with very low income, elderly, and disabled.
+  Texas Medicaid gives free health coverage to people with low incomes
+  in certain groups: children, pregnant women, parents and caretakers
+  with very low incomes, and older adults and people with disabilities.
+  Texas has not expanded Medicaid, so most adults without children do not qualify.
+  The income limits here are for children, pregnant women and parents.
+  Older adults and people with disabilities follow separate rules.
 application_url: https://www.yourtexasbenefits.com/
 source_urls:
-  - https://www.hhs.texas.gov/services/health/medicaid-chip
-  - https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs
-last_verified: 2026-03-16
+  - https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-340-qualified-alien-status-eligibility-charts
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-820-regular-medicaid-coverage
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-710-general-policy
+  - https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs-services
+  - https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs-services/programs-children-adults-disabilities/programs-children-families/medicaid-parents-caretakers
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    Pub. L. 119-21, section 71109, limits federal Medicaid payment from
+    Oct. 1, 2026 to citizens and nationals, lawful permanent residents,
+    Cuban and Haitian entrants, and Compact of Free Association residents,
+    keeping the option that covers lawfully residing children.
+    The Texas Works Handbook immigrant chart (A-342, revision 25-1, Jan. 1, 2025)
+    still lists refugees, asylees, parolees and others as eligible adults.
+    This file follows the statute; check A-342 for a Texas update.
+  - >-
+    The income rules below each apply to one group (children by age,
+    pregnant women, parents), but the rules engine checks every rule.
+    Read the rule for the group you are applying in.
+    Medicaid for older adults and people with disabilities (Medicaid for the
+    Elderly and People with Disabilities Handbook) is not encoded here.
+  - >-
+    The parents and caretakers limit is a fixed dollar amount that has not
+    changed since Oct. 1, 2015 (handbook C-131.2).
+    Only the figure for a family of 3 with one parent is encoded.
+  - >-
+    No Texas source states the adults-without-children rule in one place.
+    It follows from the list of Medicaid groups on the HHS Medicaid and CHIP
+    Programs and Services page, which has no group for adults who are not
+    pregnant, caring for a child, older or disabled.
 
 ruleset:
   service_id: texas-medicaid
-  effective_date: 2024-01-01
+  effective_date: 2026-10-01
   rules:
     - id: income-children
       key: household_income_fpl
       operator: less_than_or_equal
-      value: 144
+      value: 133
       unit: percent
       requirement: required
-      label: Income Limit (Children)
+      label: Income limit for children
       description: |
-        Children ages 6-18 qualify with household income up to 144%
-        FPL. Children under 6 qualify up to 198% FPL.
-      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs
-      conditions:
+        Children qualify with household income at or below these limits,
+        based on the child's age:
+        under 1, 198% of the federal poverty level;
+        ages 1 to 5, 144%;
+        ages 6 to 18, 133%.
+        For a family of 3, that is $3,028 a month for ages 6 to 18.
+        Texas subtracts 5% of the poverty level from your income first,
+        which raises each limit by 5 points.
+        Children above these limits may qualify for CHIP.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs#C131.1
+      applies_when:
         - id: is-child
           key: age
           operator: less_than
           value: 19
+          description: You are under 19
+        - id: child-not-pregnant
+          key: is_pregnant
+          operator: equals
+          value: false
+          description: You are not pregnant (the pregnancy limit applies instead)
 
     - id: income-pregnant
       key: household_income_fpl
@@ -45,59 +90,112 @@ ruleset:
       value: 198
       unit: percent
       requirement: required
-      label: Income Limit (Pregnant Women)
-      description: Pregnant women qualify with income up to 198% FPL.
-      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs
-      conditions:
+      label: Income limit for pregnant women
+      description: |
+        If you are pregnant, your household income must be at or below
+        198% of the federal poverty level.
+        For a family of 3, that is $4,508 a month.
+        Coverage lasts through 12 months after the pregnancy ends.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs#C131.1
+      applies_when:
         - id: is-pregnant
           key: is_pregnant
           operator: equals
           value: true
+          description: You are pregnant
 
     - id: income-parents
-      key: household_income_fpl
+      key: household_income
       operator: less_than_or_equal
-      value: 15
-      unit: percent
+      value: 230
+      unit: dollars
       requirement: required
-      label: Income Limit (Parents/Caretakers)
+      label: Income limit for parents and caretakers
       description: |
-        Parents and caretaker relatives qualify only with extremely
-        low income (approximately 15% FPL). Texas has not expanded
-        Medicaid; childless adults generally do not qualify.
-      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs
+        If you are a parent or relative caring for a child who lives with you,
+        you can qualify only with very low income.
+        For a family of 3 with one parent, the limit is $230 a month.
+        For a family of 3 with two parents, it is $251.
+        The child must be 17 or younger, or 18 and in school full time.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs#C131.2
+      applies_when:
+        - id: is-parent-caretaker
+          key: is_parent_caretaker
+          operator: equals
+          value: true
+          description: You are a parent or caretaker relative of a child in your home
+        - id: parent-adult
+          key: age
+          operator: greater_than_or_equal
+          value: 19
+          description: You are 19 or older
+        - id: parent-not-pregnant
+          key: is_pregnant
+          operator: equals
+          value: false
+          description: You are not pregnant (the pregnancy limit applies instead)
 
     - id: residency
       key: state_residency
       operator: equals
       value: TX
       requirement: required
-      label: Texas Residency
-      description: Must be a Texas resident.
+      label: Live in Texas
+      description: |
+        You must live in Texas and plan to stay.
+        You do not need a fixed address.
+        People in Texas only for a temporary purpose do not qualify.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-710-general-policy
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - permanent_resident
-        - refugee
-        - asylee
+        - us_national
+        - lawful_permanent_resident
+        - cuban_haitian_entrant
+        - cofa_resident
+        - lawfully_residing_child
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen or qualified immigrant. Qualified
-        immigrants generally subject to a 5-year waiting period
-        (exceptions for children, pregnant women, refugees, asylees).
-      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip
+        You must be a U.S. citizen or national, a lawful permanent resident
+        (green card holder), a Cuban or Haitian entrant, or a citizen of a
+        Compact of Free Association country living lawfully in the U.S.
+        Children 18 and under who live in the U.S. lawfully with any valid
+        immigration status can qualify, with no waiting period.
+        Adults with a green card usually need 5 years in that status
+        and 40 quarters of work, unless they have a U.S. military connection.
+        Anyone who does not meet these rules may still get Emergency Medicaid.
+      source_url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
 
     - id: no-childless-adults
       key: is_childless_adult
       operator: equals
-      value: true
+      value: false
       requirement: disqualifying
-      label: No Childless Adult Coverage
+      label: Adults without children
       description: |
-        Texas has not expanded Medicaid. Childless adults do not
-        qualify regardless of income, unless they are elderly (65+)
-        or have a qualifying disability.
+        Texas has not expanded Medicaid.
+        Adults 19 to 64 who are not pregnant and do not care for a child
+        do not qualify, whatever their income,
+        unless they have a disability.
+        Adults 65 and older apply under the rules for older adults.
+      source_url: https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs-services
+      any_of:
+        - id: exempt-older-adult
+          key: age
+          operator: greater_than_or_equal
+          value: 65
+          description: You are 65 or older
+        - id: exempt-disability
+          key: has_disability
+          operator: equals
+          value: true
+          description: You have a disability
+        - id: exempt-pregnant
+          key: is_pregnant
+          operator: equals
+          value: true
+          description: You are pregnant

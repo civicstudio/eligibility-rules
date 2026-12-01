@@ -8,17 +8,48 @@ agency_id: cdss
 service_type: benefit
 category: food-assistance
 description: |
-  CalFresh is California's version of SNAP, providing monthly food
-  benefits to eligible low-income households via an EBT card.
+  CalFresh gives people with low incomes money each month on an EBT card to buy groceries.
+  It is California's version of the federal SNAP program.
+  California's income limit is higher than the federal one, and most households have no asset limit.
+  Counties run CalFresh, so you apply in the county where you live.
 application_url: https://benefitscal.com/
 source_urls:
-  - https://www.cdss.ca.gov/calfresh
-  - https://www.getcalfresh.org/
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/7/2015?link-type=html
+  - https://www.ecfr.gov/current/title-7/section-273.2
+  - https://www.cdss.ca.gov/Portals/9/Regs/Man/Fsman/fsman04b.docx
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2026/I-40_26.pdf
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-92.pdf
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-93.pdf
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-93E.pdf
+  - https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-63.pdf
+  - https://www.cdss.ca.gov/inforesources/CalFresh/Supplemental-Security-Income
+  - https://www.cdss.ca.gov/Portals/9/CCDD/FactSheets/CDSS-CalFresh-Eligibility-Fact-Sheet.pdf
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    No California source read for this check says in plain words that
+    households qualifying under the 200% gross income limit (Modified or
+    Broad-Based Categorical Eligibility) have no asset test. MPP 63-409.12
+    exempts categorically eligible households from the resource limit, and
+    ACIN I-40-26 confirms the 200% limit for MCE/BBCE households, so the
+    asset rule is marked informational. Confirm in Welfare and
+    Institutions Code 18901.x (leginfo.legislature.ca.gov refused automated
+    requests with 403) or the CDSS ACL that introduced MCE.
+  - >-
+    The student exceptions follow MPP 63-406.21, last amended in 2003.
+    California has since added state-approved programs (for example some
+    EOP and Cal Grant programs) that can exempt students, but no current
+    CDSS letter on them was read. Check CDSS's CalFresh student ACLs.
+  - >-
+    The new noncitizen rules from Pub. L. 119-21 took effect in California
+    on April 1, 2026 (ACL 25-92), and the work-rule changes on June 1, 2026
+    (ACL 25-93). Both may change again if federal guidance or the
+    litigation in New York v. Rollins changes; ACL 25-92 says CDSS will
+    issue updated guidance.
 
 ruleset:
   service_id: calfresh
-  effective_date: 2024-10-01
+  effective_date: 2026-11-01
   rules:
     - id: income-gross
       key: household_income_fpl
@@ -26,85 +57,138 @@ ruleset:
       value: 200
       unit: percent
       requirement: required
-      label: Gross Income
+      label: Gross income
       description: |
-        Gross monthly income must be at or below 200% of the
-        Federal Poverty Level (California uses Broad-Based
-        Categorical Eligibility).
-      source_url: https://www.cdss.ca.gov/calfresh/eligibility
+        Your household's income before deductions must be at or below 200% of the federal poverty level.
+        From October 1, 2026, that is $2,660 a month for 1 person, $3,608 for 2, $4,554 for 3 and $5,500 for 4.
+        Add $948 for each extra person.
+        The federal SNAP limit is 130%, but California uses a higher limit for most households.
+      source_url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2026/I-40_26.pdf
+
+    - id: assets
+      key: countable_assets
+      operator: less_than_or_equal
+      value: 3000
+      unit: dollars
+      requirement: optional
+      label: Savings and other assets
+      description: |
+        Most households that meet the 200% income limit have no asset limit.
+        If your household does not qualify that way, the federal limits apply.
+        From October 1, 2026, they are $3,000, or $4,750 if someone in your household is 60 or older or has a disability.
+        Your home and most retirement savings do not count.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/Fsman/fsman04b.docx
 
     - id: residency
       key: state_residency
       operator: equals
       value: CA
       requirement: required
-      label: California Residency
-      description: Must be a California resident.
+      label: Live in California
+      description: |
+        You must live in California and apply in the county where you live.
+      source_url: https://www.ecfr.gov/current/title-7/section-273.3
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - permanent_resident
-        - refugee
-        - asylee
-        - trafficking_victim
+        - us_national
+        - lawful_permanent_resident
         - cuban_haitian_entrant
+        - cofa_resident
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen or qualified immigrant.
-        California extends benefits to some immigrant categories
-        not covered federally.
-      source_url: https://www.cdss.ca.gov/calfresh/eligibility
+        You must be a U.S. citizen or national, a lawful permanent resident (green card holder), a Cuban or Haitian entrant, or a citizen of the Marshall Islands, Palau or Micronesia living here under a Compact of Free Association.
+        Some green card holders must wait 5 years first, but many are exempt, including children under 18 and people who are blind or have a disability.
+        Since April 1, 2026, refugees, people granted asylum and most parolees cannot get CalFresh unless they become green card holders.
+        Some lawfully present noncitizens who cannot get CalFresh can get similar state-funded benefits through the California Food Assistance Program (CFAP).
+        Other household members can still get CalFresh even if you cannot.
+      source_url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-92.pdf
+
+    - id: ssi-recipients
+      key: receives_ssi
+      operator: equals
+      value: true
+      requirement: optional
+      label: SSI recipients can get CalFresh
+      description: |
+        If you get SSI/SSP, you can get CalFresh if you meet the other rules.
+        California has allowed this since June 1, 2019.
+      source_url: https://www.cdss.ca.gov/inforesources/CalFresh/Supplemental-Security-Income
 
     - id: work-requirements
-      key: age
-      operator: between
-      min: 18
-      max: 49
+      key: work_hours_per_week
+      operator: greater_than_or_equal
+      value: 20
       requirement: required
-      label: ABAWD Work Requirements
+      label: Work requirement for adults 18 to 64
       description: |
-        Able-bodied adults without dependents (ABAWDs) aged 18-49
-        must meet work requirements. California has obtained waivers
-        for many counties.
+        If you are 18 to 64 and none of the exceptions below apply, you can get CalFresh for only 3 months in 3 years unless you work or join a work program at least 20 hours a week.
+        California began applying this wider age range on June 1, 2026.
+        The rule does not apply if you live in a county with a waiver.
+        From November 1, 2026, to October 31, 2027, those counties are Colusa, Imperial, Kings, Merced, Monterey, Plumas and Tulare.
+        Being a veteran, being homeless or having aged out of foster care no longer exempts you on its own.
+      source_url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-93.pdf
+      applies_when:
+        - id: age-18-to-64
+          key: age
+          operator: between
+          min: 18
+          max: 64
+          description: You are 18 to 64
       any_of:
         - id: exempt-waiver-county
           key: county_abawd_waiver
           operator: equals
           value: true
-          description: County has ABAWD waiver
-        - id: exempt-disabled
+          description: You live in a county with a waiver of the time limit
+        - id: exempt-unfit-for-work
           key: has_disability
           operator: equals
           value: true
-          description: Has a disability
-        - id: exempt-dependent
-          key: has_dependent_child
+          description: A medical provider says you can't work
+        - id: exempt-child-under-14
+          key: has_child_under_14
           operator: equals
           value: true
-          description: Cares for a dependent child
+          description: A child under 14 is part of your CalFresh household
+        - id: exempt-pregnant
+          key: is_pregnant
+          operator: equals
+          value: true
+          description: You are pregnant
+        - id: exempt-indian
+          key: is_american_indian
+          operator: equals
+          value: true
+          description: You are an Indian, Urban Indian or California Indian as defined in federal law
 
     - id: students
-      key: is_college_student
-      operator: equals
-      value: true
+      key: student_exemption_reason
+      operator: in
+      values:
+        - working_20_hours
+        - work_study
+        - parent_child_under_6
+        - parent_child_6_to_11_no_child_care
+        - calworks
+        - employment_training_placement
+        - single_parent_child_under_12
       requirement: optional
-      label: Student Eligibility
+      label: College students
       description: |
-        College students must meet additional criteria unless exempt
-        (working 20+ hrs/week, work-study, CalWORKs, etc.).
-      conditions:
-        - id: student-exemption
-          key: student_exemption_reason
-          operator: in
-          values:
-            - working_20_hours
-            - work_study
-            - calworks
-            - eop
-            - calfresh_employment_training
-            - parent_under_12
-          description: Must meet a student exemption
+        If you are 18 to 49 and in college at least half time, you must also meet one of these exceptions.
+        You work at least 20 hours a week for pay, or you have work study.
+        You care for a child under 6, or a child 6 to 11 when child care isn't available.
+        You get CalWORKs, or a job training program placed you in school.
+        You are a single parent in school full time caring for a child under 12.
+      source_url: https://www.cdss.ca.gov/Portals/9/Regs/Man/Fsman/fsman04b.docx
+      applies_when:
+        - id: is-student
+          key: is_college_student
+          operator: equals
+          value: true
+          description: You are 18 to 49 and in college at least half time

@@ -12,7 +12,9 @@
     "build:css": "npx @tailwindcss/cli -i ./assets/css/tailwind.css -o ./assets/css/main.css --minify",
     "build": "npm run build:css",
     "validate": "node scripts/validate-schemas.js",
-    "test": "npm run validate"
+    "test": "npm run validate && npm run test:engine",
+    "check:freshness": "node scripts/check-freshness.js",
+    "test:engine": "node scripts/test-engine.js"
   },
   "repository": {
     "type": "git",

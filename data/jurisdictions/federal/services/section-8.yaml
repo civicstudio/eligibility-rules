@@ -8,44 +8,54 @@ agency_id: hud
 service_type: benefit
 category: housing
 description: |
-  The Housing Choice Voucher Program helps very low-income families,
-  the elderly, and the disabled afford decent, safe housing in the
-  private market.
+  A housing choice voucher helps you pay rent for a home you choose from a private landlord.
+  You pay part of the rent based on your income, and the voucher pays the rest up to a local limit.
+  Local public housing agencies run the program under federal rules.
+  Apply with the public housing agency where you want to live.
+  Many agencies have waiting lists, and they can set local preferences for who is served first.
 application_url: https://www.hud.gov/topics/housing_choice_voucher_program_section_8
 source_urls:
-  - https://www.hud.gov/program_offices/public_indian_housing/programs/hcv/about/fact_sheet
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/1437f?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1437a?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1436a?link-type=html
+  - https://www.ecfr.gov/current/title-24/section-982.201
+  - https://www.ecfr.gov/current/title-24/section-982.553
+  - https://www.ecfr.gov/current/title-24/section-5.403
+  - https://www.ecfr.gov/current/title-24/section-5.516
+  - https://www.ecfr.gov/current/title-24/section-5.612
+  - https://www.ecfr.gov/current/title-24/section-5.603
+  - https://www.ecfr.gov/current/title-24/section-5.618
+  - https://www.federalregister.gov/documents/2026/11/12/2026-23003/housing-and-community-development-act-of-1980-verification-of-eligible-status
+  - https://www.hud.gov/topics/housing_choice_voucher_program_section_8
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    A HUD final rule (91 FR 72978, November 12, 2026) takes effect
+    December 14, 2026. It requires proof of citizenship or eligible
+    immigration status for every family member regardless of age, and makes
+    prorated help for mixed-status families temporary while members'
+    status is being verified. The citizenship rule here describes the
+    regulation in effect on November 30, 2026; update it after
+    December 14, 2026 from https://www.ecfr.gov/current/title-24/part-5/subpart-E.
+  - >-
+    The asset limit in 24 CFR 5.618 is $100,000, adjusted by HUD every year
+    for inflation. The current year's adjusted figure was not read from an
+    official source (huduser.gov did not return its page to automated
+    requests), so this file encodes the $100,000 base figure.
+    The adjusted figure is a little higher; a person should confirm it on
+    HUD's HOTMA resources page and update this rule.
+    Whether your housing agency has started enforcing this limit also
+    depends on HUD's HOTMA compliance dates for vouchers, which were not confirmed.
+  - >-
+    Dollar income limits (50% and 30% of area median income) are published
+    each year by HUD for each area at https://www.huduser.gov/portal/datasets/il.html.
+    They were not read for this check because this file encodes percentages.
 
 ruleset:
   service_id: section-8
   effective_date: 2024-01-01
   rules:
-    - id: income-limit
-      key: household_income_ami
-      operator: less_than_or_equal
-      value: 50
-      unit: percent
-      requirement: required
-      label: Income Limit
-      description: |
-        Family income must not exceed 50% of the area median income.
-        75% of vouchers must go to families at or below 30% AMI.
-      source_url: https://www.hud.gov/program_offices/public_indian_housing/programs/hcv/about/fact_sheet
-
-    - id: citizenship
-      key: citizenship_status
-      operator: in
-      values:
-        - us_citizen
-        - us_national
-        - eligible_immigrant
-      requirement: required
-      label: Citizenship/Immigration
-      description: |
-        At least one family member must be a U.S. citizen, national,
-        or eligible immigrant.
-
-    - id: family-composition
+    - id: family
       key: household_type
       operator: in
       values:
@@ -55,25 +65,148 @@ ruleset:
         - single_person
         - remaining_family_member
       requirement: required
-      label: Family Composition
-      description: Must meet HUD definition of "family."
+      label: You apply as a family
+      description: |
+        You must apply as a "family."
+        A family can be one person living alone, of any age.
+        It can also be a household with or without children, an older person or a person with a disability, or the remaining members of a family that already has a voucher.
+        Marital status, sexual orientation and gender identity do not matter.
+      source_url: https://www.ecfr.gov/current/title-24/section-5.403
+
+    - id: income-limit
+      key: household_income_ami
+      operator: less_than_or_equal
+      value: 50
+      unit: percent
+      requirement: required
+      label: Income at or below 50% of area median
+      description: |
+        Your family's gross income must be "very low income": at or below 50% of the median income for your area, adjusted for family size.
+        Some families up to 80% of area median ("low income") can also qualify, such as families already getting federal housing help, or families who meet extra local criteria your housing agency sets.
+        At least 75% of new families admitted each year must be at or below 30% of area median, so families with the lowest incomes are served first in most places.
+        The limit that applies is the one for the area where you first use the voucher.
+      source_url: https://www.ecfr.gov/current/title-24/section-982.201#p-982.201(b)
+      any_of:
+        - id: income-limit-continuously-assisted
+          key: currently_receives_federal_housing_assistance
+          operator: equals
+          value: true
+          description: Your family already gets federal housing assistance and is at or below 80% of area median income
+
+    - id: citizenship
+      key: citizenship_status
+      operator: in
+      values:
+        - us_citizen
+        - us_national
+        - eligible_immigrant
+      requirement: required
+      label: Citizenship or eligible immigration status
+      description: |
+        You must be a U.S. citizen or national, or have an eligible immigration status, such as a green card, refugee or asylum status.
+        Each family member's status is checked.
+        If only some members are eligible, the family can get reduced (prorated) help for the eligible members.
+        From December 14, 2026, every member must show proof of status regardless of age, and prorated help becomes temporary while status is being verified.
+      source_url: https://www.ecfr.gov/current/title-24/section-982.201#p-982.201(a)
+
+    - id: assets
+      key: net_family_assets
+      operator: less_than_or_equal
+      value: 100000
+      unit: dollars
+      requirement: required
+      label: Assets limit
+      description: |
+        Your family's net assets cannot be more than $100,000, a figure HUD raises each year for inflation.
+        You also cannot own a home you could live in, with exceptions.
+        The exceptions include a home you are selling, a home you cannot live in because it doesn't fit your family's size or disability needs or is unsafe, and survivors of domestic violence.
+        Retirement accounts, 529 and ABLE accounts, and the things you need for daily life do not count toward net assets.
+      source_url: https://www.ecfr.gov/current/title-24/section-5.618
+
+    - id: student-rule
+      key: is_college_student_under_24
+      operator: equals
+      value: false
+      requirement: required
+      label: College students under 24
+      description: |
+        If you are in college, under 24, unmarried and have no children, you can get help only if you are income-eligible on your own and your parents are income-eligible too.
+        This rule does not apply if you are a veteran, married, have a child, or have a disability.
+      source_url: https://www.ecfr.gov/current/title-24/section-5.612
+      any_of:
+        - id: student-rule-veteran
+          key: is_veteran
+          operator: equals
+          value: true
+          description: You are a veteran of the U.S. military
+        - id: student-rule-married
+          key: is_married
+          operator: equals
+          value: true
+          description: You are married
+        - id: student-rule-dependent-child
+          key: has_dependent_child
+          operator: equals
+          value: true
+          description: You have a dependent child
+        - id: student-rule-disability
+          key: has_disability
+          operator: equals
+          value: true
+          description: You have a disability
+        - id: student-rule-parents-eligible
+          key: parents_income_eligible
+          operator: equals
+          value: true
+          description: Your parents are also income-eligible
 
     - id: not-evicted-drugs
       key: evicted_for_drugs_3_years
       operator: equals
       value: false
-      requirement: required
-      label: No Drug-Related Eviction
+      requirement: disqualifying
+      label: No drug-related eviction in the last 3 years
       description: |
-        Cannot have been evicted from federally assisted housing
-        for drug-related activity in the past 3 years.
+        You cannot be admitted for 3 years after someone in your household was evicted from federally assisted housing for drug-related criminal activity.
+        The housing agency can still admit you if that person finished an approved drug rehabilitation program, or if the circumstances have changed (for example, the person no longer lives with you).
+      source_url: https://www.ecfr.gov/current/title-24/section-982.553#p-982.553(a)(1)(i)
+      any_of:
+        - id: not-evicted-drugs-rehab
+          key: completed_drug_rehabilitation
+          operator: equals
+          value: true
+          description: The household member completed an approved drug rehabilitation program
+
+    - id: no-meth-production
+      key: household_member_convicted_meth_production_in_assisted_housing
+      operator: equals
+      value: false
+      requirement: disqualifying
+      label: No methamphetamine production in federally assisted housing
+      description: |
+        You cannot be admitted if anyone in your household has ever been convicted of making methamphetamine in federally assisted housing.
+      source_url: https://www.ecfr.gov/current/title-24/section-982.553#p-982.553(a)(1)(ii)
+
+    - id: no-lifetime-sex-offender
+      key: household_member_lifetime_sex_offender_registration
+      operator: equals
+      value: false
+      requirement: disqualifying
+      label: No one in the household on a lifetime sex offender registry
+      description: |
+        You cannot be admitted if anyone in your household must register as a sex offender for life in any state.
+      source_url: https://www.ecfr.gov/current/title-24/section-982.553#p-982.553(a)(2)(i)
 
     - id: background-check
       key: passes_pha_screening
       operator: equals
       value: true
       requirement: required
-      label: Background Screening
+      label: Your housing agency's screening
       description: |
-        Must pass the local Public Housing Authority's screening
-        criteria (criminal background, rental history, etc.).
+        Your housing agency must turn you down if someone in your household is currently using illegal drugs, or if drug or alcohol abuse may threaten other residents.
+        The agency can also choose to turn you down for recent drug-related, violent or other criminal activity that threatens others.
+        Each agency sets its own standards and look-back period.
+        If you are turned down based on a criminal record, you must get a copy and a chance to dispute it.
+        Survivors of domestic violence, dating violence, sexual assault or stalking have added protections.
+      source_url: https://www.ecfr.gov/current/title-24/section-982.553#p-982.553(a)

@@ -5,17 +5,51 @@ agency_id: cms
 service_type: benefit
 category: healthcare
 description: |
-  Medicaid provides free or low-cost health coverage to eligible
-  low-income adults, children, pregnant women, elderly adults,
-  and people with disabilities.
+  Medicaid gives free or low-cost health coverage to people with low incomes.
+  It covers children, pregnant people, parents, adults 65 and older, and people with disabilities.
+  In most states it also covers other adults under 65.
+  States run Medicaid under federal rules, so apply in the state where you live.
 application_url: https://www.healthcare.gov/medicaid-chip/
 source_urls:
-  - https://www.medicaid.gov/medicaid/eligibility/index.html
-last_verified: 2026-01-13
+  - https://www.govinfo.gov/link/uscode/42/1396a?link-type=html
+  - https://www.govinfo.gov/link/uscode/42/1396b?link-type=html
+  - https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - https://www.ecfr.gov/current/title-42/section-435.119
+  - https://www.ecfr.gov/current/title-42/section-435.116
+  - https://www.ecfr.gov/current/title-42/section-435.118
+  - https://www.ecfr.gov/current/title-42/section-435.403
+  - https://www.ecfr.gov/current/title-42/section-435.406
+  - https://www.ecfr.gov/current/title-42/section-435.559
+  - https://www.ecfr.gov/current/title-42/section-435.603
+  - https://www.ecfr.gov/current/title-42/section-435.1009
+  - https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The immigration rule follows 42 U.S.C. 1396b(v)(5), added by
+    Pub. L. 119-21 section 71109 and in effect since October 1, 2026.
+    The govinfo U.S. Code (2024 edition) and 42 CFR 435.406 (last amended
+    May 2024) do not show this change yet; it was read from the public law
+    itself. The law limits federal payment, so a state may still choose to
+    cover other immigrants with its own money. Check your state's Medicaid
+    agency, and re-check 42 CFR 435.406 once CMS amends it.
+  - >-
+    The work and community engagement rule for expansion adults
+    (42 U.S.C. 1396a(xx), 42 CFR 435.550 to 435.563) starts January 1, 2027,
+    or earlier if a state chooses, and a state can get an exemption until
+    December 31, 2028 at the latest. It is not encoded as a rule yet because
+    it was not in effect nationally on 2026-11-30. Add it as a rule on
+    January 1, 2027, and check which states started early or got exemptions.
+  - >-
+    State income limits for children, pregnant people and parents come from
+    the CMS eligibility levels table, which is dated December 1, 2023. A
+    person should check each state's current limits with its Medicaid agency.
+    Whether a state has expanded Medicaid to adults under 65 was not
+    re-checked for this review.
 
 ruleset:
   service_id: medicaid
-  effective_date: 2024-01-01
+  effective_date: 2026-10-01
   rules:
     - id: income-adults
       key: household_income_fpl
@@ -23,18 +57,45 @@ ruleset:
       value: 138
       unit: percent
       requirement: required
-      label: Income (Adults)
+      label: Income for adults 19 to 64
       description: |
-        In states that expanded Medicaid, adults under 65 with
-        income up to 138% FPL qualify.
-      source_url: https://www.medicaid.gov/medicaid/eligibility/index.html
+        If you are 19 to 64, your household income must be at or below 138% of the federal poverty level.
+        The law sets the limit at 133%, and an automatic 5% income disregard makes it 138% in practice.
+        This limit applies only in states that have expanded Medicaid to adults under 65.
+        Children, pregnant people, adults 65 and older and people with disabilities have their own limits, set by each state and often higher.
+        Starting January 1, 2027, most adults in this group will also need to work, volunteer, go to school or join a work program at least 80 hours a month, unless an exception applies.
+      source_url: https://www.ecfr.gov/current/title-42/section-435.119#p-435.119(b)(5)
+      any_of:
+        - id: income-child
+          key: age
+          operator: less_than
+          value: 19
+          description: You are under 19 (your state's children's limit applies, at least 133% of the poverty level)
+        - id: income-pregnant
+          key: is_pregnant
+          operator: equals
+          value: true
+          description: You are pregnant (your state's pregnancy limit applies, at least 133% of the poverty level)
+        - id: income-65-plus
+          key: age
+          operator: greater_than_or_equal
+          value: 65
+          description: You are 65 or older (your state's limits for older adults apply)
+        - id: income-disability
+          key: has_disability
+          operator: equals
+          value: true
+          description: You have a disability (your state's disability limits apply)
 
     - id: residency
       key: state_residency
       operator: exists
       requirement: required
-      label: State Residency
-      description: Must be a resident of the state where applying.
+      label: Live in the state
+      description: |
+        You must live in the state where you apply.
+        You can keep your state's Medicaid while you are away for a while, such as at school or traveling.
+      source_url: https://www.ecfr.gov/current/title-42/section-435.403#p-435.403(a)
 
     - id: citizenship
       key: citizenship_status
@@ -42,19 +103,29 @@ ruleset:
       values:
         - us_citizen
         - us_national
-        - qualified_alien
+        - lawful_permanent_resident
+        - cuban_haitian_entrant
+        - cofa_resident
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen, U.S. national, or qualified immigrant.
+        You must be a U.S. citizen or national, a lawful permanent resident (green card holder), a Cuban or Haitian entrant, or a citizen of a Compact of Free Association country living lawfully in the U.S.
+        Most green card holders must wait 5 years after getting their status before full Medicaid starts.
+        Your state may choose to cover children and pregnant people who are lawfully living in the U.S. without that wait.
+        Anyone who meets the other rules can get Medicaid for emergency care, whatever their status.
+      source_url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
 
     - id: not-incarcerated
       key: is_incarcerated
       operator: equals
       value: false
       requirement: required
-      label: Not Incarcerated
-      description: Cannot be currently incarcerated.
+      label: Not in jail or prison
+      description: |
+        Medicaid does not pay for your care while you are held in a jail or prison.
+        It can still pay for care while you are admitted as a patient in a hospital.
+        Coverage can start again once you are released.
+      source_url: https://www.ecfr.gov/current/title-42/section-435.1009#p-435.1009(a)(1)
 
     - id: categorical-eligibility
       key: eligibility_category
@@ -68,32 +139,36 @@ ruleset:
         - disabled
         - blind
       requirement: required
-      label: Eligibility Category
-      description: Must fall into an eligible category.
+      label: A group Medicaid covers
+      description: |
+        You must be in a group Medicaid covers.
+        Every state covers children, pregnant people, some parents and caretakers, adults 65 and older and people with disabilities or blindness.
+        Adults 19 to 64 who are not pregnant and do not have Medicare are covered only in states that have expanded Medicaid.
+      source_url: https://www.govinfo.gov/link/uscode/42/1396a?link-type=html
       any_of:
         - id: cat-child
           key: age
           operator: less_than
           value: 19
-          description: Children under 19
+          description: You are under 19
         - id: cat-pregnant
           key: is_pregnant
           operator: equals
           value: true
-          description: Pregnant individuals
+          description: You are pregnant
         - id: cat-elderly
           key: age
           operator: greater_than_or_equal
           value: 65
-          description: Adults 65 and older
+          description: You are 65 or older
         - id: cat-disabled
           key: has_disability
           operator: equals
           value: true
-          description: Individuals with disabilities
+          description: You have a disability
         - id: cat-adult-expansion
           key: age
           operator: between
           min: 19
           max: 64
-          description: Adults 19-64 (expansion states)
+          description: You are 19 to 64 and live in a state that expanded Medicaid

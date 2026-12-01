@@ -8,38 +8,69 @@ agency_id: hhsc
 service_type: benefit
 category: income-support
 description: |
-  Texas TANF provides temporary cash assistance to families with
-  children who have very low income and limited resources. Texas
-  has some of the lowest TANF benefit levels in the country.
+  Texas TANF gives monthly cash help to families with children
+  who have very little income and few assets.
+  It helps pay for food, clothing, housing and other basics.
+  The most a family of 3 with one parent can get is $388 a month.
 application_url: https://www.yourtexasbenefits.com/
 source_urls:
-  - https://www.hhs.texas.gov/services/financial/cash-help
-last_verified: 2026-03-16
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-220-tanf
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-110-tanf
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1220-limits
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1230-types-resources
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-340-qualified-alien-status-eligibility-charts
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1820-employment-services-programs-procedures
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1910-general-policy
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-2510-general-policy
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-710-general-policy
+  - https://www.hhs.texas.gov/services/financial/cash/tanf-cash-help
+last_verified: 2026-11-30
+verification_notes:
+  - >-
+    The income rule encodes only the recognizable needs figure for a family of 3
+    with one parent or caretaker ($188, handbook C-111, Oct. 1, 2026).
+    Limits differ by family size and by whether the case has a second parent
+    or is child-only. New applicants must also pass a budgetary needs test
+    ($751 for the same family). Both tests use income after Texas deductions.
+  - >-
+    The rule for a pregnant woman with no other children was not confirmed.
+    The handbook's TANF household rules (A-221) describe an unborn child only
+    as a future member of the certified group. Check A-221 and A-1000 before
+    relying on the pregnancy alternative.
+  - >-
+    The Texas statute was not read: statutes.capitol.texas.gov loads its text
+    with JavaScript, so it could not be fetched as a page. The figures here come
+    from the Texas Works Handbook.
 
 ruleset:
   service_id: tanf-texas
-  effective_date: 2024-01-01
+  effective_date: 2026-10-01
   rules:
     - id: has-child
       key: has_dependent_child
       operator: equals
       value: true
       requirement: required
-      label: Dependent Child
+      label: Child in your home
       description: |
-        Must have a dependent child under 18 in the household,
-        or be pregnant.
+        You must have a child living with you who is under 18,
+        or who is 18, in high school, a GED class or equivalent training
+        full time, and expected to finish by age 19.
+        You must be the child's parent or a close relative caring for them,
+        such as a grandparent, aunt, uncle, sibling or cousin.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-220-tanf#A221
       any_of:
         - id: child-present
           key: has_child_under_18
           operator: equals
           value: true
-          description: Has child under 18 in home
+          description: A child under 18 lives with you
         - id: pregnant
           key: is_pregnant
           operator: equals
           value: true
-          description: Is pregnant
+          description: You are pregnant
 
     - id: income
       key: household_income
@@ -47,12 +78,17 @@ ruleset:
       value: 188
       unit: dollars
       requirement: required
-      label: Income Limit
+      label: Income limit
       description: |
-        Maximum monthly income for a family of 3 is approximately
-        $188. Texas TANF income limits are among the lowest in the
-        nation. Limits vary by family size.
-      source_url: https://www.hhs.texas.gov/services/financial/cash-help
+        Your family's countable income after Texas deductions must be below
+        the limit for your family size.
+        For a family of 3 with one parent or caretaker, the limit is $188 a month.
+        Deductions include a work expense from your earnings,
+        an extra share of earnings for new applicants,
+        child care costs and child support you pay.
+        Grandparents and other relatives can sometimes get TANF for the child
+        even if their own income is higher.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-110-tanf#C111
 
     - id: assets
       key: countable_assets
@@ -60,50 +96,90 @@ ruleset:
       value: 1000
       unit: dollars
       requirement: required
-      label: Asset Limit
+      label: Savings and other assets
       description: |
-        Countable resources must be $1,000 or less. One vehicle is
-        excluded; additional vehicles counted at fair market value.
-      source_url: https://www.hhs.texas.gov/services/financial/cash-help
+        Your family's countable assets, such as cash and bank accounts,
+        must be $1,000 or less.
+        Each vehicle counts only for its value above $4,650.
+        Vehicles you use to earn income or to carry a family member
+        with a physical disability do not count.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1220-limits
 
     - id: residency
       key: state_residency
       operator: equals
       value: TX
       requirement: required
-      label: Texas Residency
-      description: Must be a Texas resident.
+      label: Live in Texas
+      description: |
+        You must live in Texas and plan to stay.
+        You do not need a fixed address.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-710-general-policy
 
     - id: citizenship
       key: citizenship_status
       operator: in
       values:
         - us_citizen
-        - qualified_alien
+        - us_national
+        - refugee
+        - asylee
+        - cuban_haitian_entrant
+        - trafficking_victim
+        - lawful_permanent_resident
       requirement: required
-      label: Citizenship/Immigration
+      label: Citizenship or immigration status
       description: |
-        Must be a U.S. citizen or qualified immigrant with at least
-        5 years of residency.
+        You must be a U.S. citizen or national, or have an eligible immigration status.
+        Refugees, asylees, Cuban and Haitian entrants, trafficking victims
+        and some others can get TANF for their first 5 years in the U.S.
+        Most green card holders who arrived after Aug. 22, 1996 need
+        5 years in the U.S. and 40 quarters of work,
+        unless they have a U.S. military connection.
+        Your children can still get TANF even if you cannot.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-340-qualified-alien-status-eligibility-charts#A342
 
     - id: work-participation
       key: participates_in_work_program
       operator: equals
       value: true
       requirement: required
-      label: Work Participation
+      label: Work program (Choices)
       description: |
-        Adults must participate in Choices (Texas employment
-        program) unless exempt due to disability, caring for an
-        infant under 1, or domestic violence.
+        Parents and caretakers must take part in Choices,
+        the Texas employment program, if contacted.
+        You do not have to if you are 60 or older,
+        have a disability expected to last more than 180 days,
+        are pregnant and unable to work,
+        are needed at home to care for a family member with a disability,
+        are a single parent caring for a child under 1,
+        or are a single grandparent 50 or older caring for a child under 3.
+        In counties with only minimum Choices services, taking part is optional.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1820-employment-services-programs-procedures#A1821.1
+      any_of:
+        - id: exempt-age-60
+          key: age
+          operator: greater_than_or_equal
+          value: 60
+          description: You are 60 or older
+        - id: exempt-disability
+          key: has_disability
+          operator: equals
+          value: true
+          description: You have a disability expected to last more than 180 days
 
     - id: time-limit
       key: tanf_months
       operator: less_than_or_equal
       value: 60
+      unit: months
       requirement: required
-      label: Time Limit
+      label: Time limit
       description: |
-        60-month lifetime limit for adults. Texas also imposes
-        state time limits that may be shorter depending on
-        circumstances.
+        Parents and caretakers can get TANF for at most 60 months in a lifetime.
+        Texas also sets a shorter limit of 12, 24 or 36 months,
+        based on your education and work history.
+        When you reach the Texas limit, you cannot get TANF for 5 years,
+        but your children can keep getting it.
+        Months you receive TANF as a child do not count.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1910-general-policy

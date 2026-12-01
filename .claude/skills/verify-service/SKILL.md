@@ -22,7 +22,7 @@ It is the same method people follow by hand, so the result stays reviewable by a
    - write plain-language `label` and `description`, one sentence per line;
    - set `effective_date` and `last_verified`;
    - list in `verification_notes` everything unconfirmed, saying where to check it.
-6. Run `npm run validate`. If the layout or plugin changed, also run `npm run build:css && bundle exec jekyll build -d <scratch dir>`.
+6. Run `npm test` (schema validation plus engine scenario tests) and `npm run check:freshness`. If the layout or plugin changed, also run `npm run build:css && bundle exec jekyll build -d <scratch dir>`.
 7. Report each changed rule (old → new, source), every source read or unreachable, and what is still open.
 
 ## Don't

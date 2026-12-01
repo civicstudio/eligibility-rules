@@ -16,16 +16,21 @@ source_urls:
   - https://www.govinfo.gov/link/uscode/7/2015?link-type=html
   - https://www.ecfr.gov/current/title-7/section-273.8
   - https://www.ecfr.gov/current/title-7/section-273.9
+  - https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/b-470-categorically-eligible-households#B472
   - https://www.fns.usda.gov/snap/recipient/eligibility
 last_verified: 2026-11-30
 verification_notes:
   - >-
-    The dollar asset limits change every October 1 (7 CFR 273.8(b)(1)).
-    FNS publishes them in its yearly cost-of-living memo, but fns.usda.gov
-    refuses automated fetches, so they were not read from the memo itself.
-    Secondary sources report $3,000 and $4,750 (elderly or disabled) for
-    FY2027; a person should confirm these at
-    https://www.fns.usda.gov/snap/allotment/cola and update this file.
+    The FY2027 asset limits ($3,000, or $4,750 with an elderly or disabled
+    member) were read from the Texas Works Handbook, section B-472, which
+    restates the federal limits. FNS's own cost-of-living memo was not read
+    because fns.usda.gov refuses automated requests; a person can confirm at
+    https://www.fns.usda.gov/snap/allotment/cola.
+  - >-
+    7 U.S.C. 2015(o)(3)(A) exempts people "under 18, or over 65, years of
+    age". The Texas Works Handbook (A-1940, effective Nov. 1, 2026) applies
+    the requirement until the month a person turns 65, so this file uses
+    ages 18 to 64. Confirm against FNS implementation guidance.
   - >-
     7 CFR 273.24 still shows the time-limit exemptions from before
     Pub. L. 119-21 (July 4, 2025). The work rule here follows the amended
@@ -70,12 +75,13 @@ ruleset:
       requirement: required
       label: Savings and other assets
       description: |
-        Money in the bank and other countable assets must be at or below
-        the federal limit, which is adjusted each October 1.
-        The limit is higher if someone in your household is 60 or older
+        Money in the bank and other countable assets must be $3,000 or less.
+        The limit is $4,750 if someone in your household is 60 or older
         or has a disability.
+        These limits are for October 2026 through September 2027 and change each October 1.
         Your home and most retirement savings do not count.
-      source_url: https://www.ecfr.gov/current/title-7/section-273.8#p-273.8(b)
+        Many states drop or raise this limit for most households.
+      source_url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/b-470-categorically-eligible-households#B472
 
     - id: residency
       key: residency
@@ -105,23 +111,23 @@ ruleset:
       source_url: https://www.govinfo.gov/link/uscode/7/2015?link-type=html
 
     - id: work-requirements
-      key: age
-      operator: between
-      min: 18
-      max: 65
+      key: work_hours_per_week
+      operator: greater_than_or_equal
+      value: 20
       requirement: required
-      label: Work requirement for adults 18 to 65
+      label: Work requirement for adults 18 to 64
       description: |
-        If you are 18 to 65 and none of the exceptions below apply,
+        If you are 18 to 64 and none of the exceptions below apply,
         you can get SNAP for only 3 months in 3 years unless you work
         (paid or unpaid) or join a work program at least 20 hours a week.
       source_url: https://www.govinfo.gov/link/uscode/7/2015?link-type=html
-      conditions:
-        - id: work-hours
-          key: work_hours_per_week
-          operator: greater_than_or_equal
-          value: 20
-          description: Work or join a work program at least 20 hours a week
+      applies_when:
+        - id: age-18-to-64
+          key: age
+          operator: between
+          min: 18
+          max: 64
+          description: You are 18 to 64
       any_of:
         - id: exempt-unfit-for-work
           key: has_disability

@@ -92,6 +92,11 @@
           "format": "uri",
           "description": "Official source URL for this rule"
         },
+        "applies_when": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/rule" },
+          "description": "Gates for this rule (AND logic). When any is false, the rule does not apply to this person and is neither passed nor failed."
+        },
         "conditions": {
           "type": "array",
           "items": { "$ref": "#/$defs/rule" },
