@@ -1,117 +1,49 @@
-# EligibilityRules.org - Implementation Plan
+# EligibilityRules.org - Product Backlog
 
-## Overview
-Build an open source eligibility rules database with a browsable interface, starting with federal programs and California (state, Solano County, Vacaville).
+Prioritized work items traced to [User Stories](docs/USER_STORIES.md) and [Personas](docs/PERSONAS.md).
 
-## User Stories
+## Completed
 
-### Phase 1: Static Site Foundation
-- [x] **US1**: As a visitor, I can view a landing page that explains the project and lets me browse rules
-- [x] **US2**: As a visitor, I can see a list of jurisdictions (Federal, California, Solano, Vacaville)
+- [x] **US11**: Seeker sees project landing page
+- [x] **US1**: Seeker browses services by jurisdiction
+- [x] **US3**: Seeker filters services by category
+- [x] **US2**: Seeker views service eligibility rules
+- [x] **US7**: Builder validates YAML against schema
+- [x] **US12**: Site generates pages from YAML data
+- [x] **US13**: Ruleset viewer displays rules visually
+- [x] **US4**: Seeker screens eligibility (demo page)
+- [x] **US6**: Builder evaluates rules with the validation engine
+- [x] **US10**: Provider views contribution guidelines
+- [x] **US5**: Builder fetches ruleset as JSON
+  - Fixed: rulesets were generating as `.json.html`; added explicit permalinks to output `.json`.
+- [x] **US14**: Analytics track persona engagement
+  - 7 custom GA4 events instrumented in `_includes/analytics.html`. See `docs/ANALYTICS.md`.
+- [x] **US8**: Provider edits a service on GitHub
+  - Links point to `https://github.com/civicstudio/eligibility-rules/edit/main/{data_path}` on all service pages.
+- [x] **US9**: Provider adds a new service
+  - `npm run validate` (schema validation via `scripts/validate-schemas.js`) in CI pipeline.
+- [x] **US15**: State expansion — Texas
+  - Added jurisdiction, 2 agencies (HHSC, TWC), 4 services (SNAP, Medicaid, TANF, CHIP) with encoded rulesets.
 
-### Phase 2: Repository Structure & Schemas
-- [x] **US3**: As a contributor, I can understand the YAML schema by reading schema documentation
-- [x] **US4**: As a contributor, I can validate my YAML files against JSON Schema
+## Backlog
 
-### Phase 3: YAML Schema Design
-- [x] **US5**: As a system, I can parse service definitions with all required fields
-- [x] **US6**: As a system, I can parse eligibility rules with conditions and operators
+### Now
 
-### Phase 4: Seed Data
-- [x] **US7**: As a visitor, I can browse 10+ federal programs (SNAP, Medicaid, SSI, etc.)
-- [x] **US8**: As a visitor, I can browse California-specific programs (CalFresh, Medi-Cal)
-- [x] **US9**: As a visitor, I can browse Solano County and Vacaville local programs
+- [ ] **US16**: Seeker searches services by keyword
+  - As a Seeker, I want to search services by keyword, so that I can find programs without browsing the full hierarchy.
 
-### Phase 5: Ruleset Viewer Component
-- [x] **US10**: As a visitor, I can view a ruleset in a full-page legal/query-builder style interface
-- [x] **US11**: As a visitor, I can see conditions grouped by AND/OR logic visually
-- [x] **US12**: As a user, I can match my attributes against a ruleset and see validation results
+### Next
 
-### Phase 6: Validation Events
-- [x] **US13**: As a system, I can produce validation events (like Ecto changesets) when matching
-- [x] **US14**: As an admin, I can view logged validation events
+- [ ] **US17**: Seeker browses services by life experience
+  - As a Seeker, I want to browse services by life experience (job loss, new baby, etc.), so that I can find help based on my situation rather than program names.
+  - Requires: Life Experience entity in data model (many-to-many with Service).
+- [ ] **US18**: State expansion — New York, Florida, Illinois
+  - As a Seeker, I want services for more states, so that the site is useful beyond California and Texas.
+  - Done when: each state has jurisdiction YAML, at least one agency, and at least one service with encoded rules.
 
----
+### Later
 
-## Completed Structure
-
-```
-eligibility-rules/
-├── PLAN.md
-├── ELIGIBILITY_RULES_ORG.md
-├── CONTRIBUTING.md
-├── data/
-│   ├── schema/
-│   │   ├── jurisdiction.schema.json
-│   │   ├── agency.schema.json
-│   │   ├── service.schema.json
-│   │   └── ruleset.schema.json
-│   └── jurisdictions/
-│       ├── federal/
-│       │   ├── _jurisdiction.yaml
-│       │   ├── agencies/
-│       │   │   ├── ssa.yaml
-│       │   │   ├── usda-fns.yaml
-│       │   │   ├── cms.yaml
-│       │   │   └── hud.yaml
-│       │   └── services/
-│       │       ├── snap.yaml
-│       │       ├── medicaid.yaml
-│       │       ├── medicare.yaml
-│       │       ├── ssi.yaml
-│       │       ├── ssdi.yaml
-│       │       ├── social-security-retirement.yaml
-│       │       ├── section-8.yaml
-│       │       ├── wic.yaml
-│       │       ├── liheap.yaml
-│       │       ├── tanf.yaml
-│       │       ├── eitc.yaml
-│       │       └── chip.yaml
-│       └── states/
-│           └── california/
-│               ├── _jurisdiction.yaml
-│               ├── agencies/
-│               │   ├── cdss.yaml
-│               │   ├── dhcs.yaml
-│               │   └── ftb.yaml
-│               ├── services/
-│               │   ├── calfresh.yaml
-│               │   ├── medi-cal.yaml
-│               │   ├── calworks.yaml
-│               │   └── cal-eitc.yaml
-│               └── counties/
-│                   └── solano/
-│                       ├── _jurisdiction.yaml
-│                       ├── agencies/
-│                       │   └── hhss.yaml
-│                       ├── services/
-│                       │   ├── general-assistance.yaml
-│                       │   └── in-home-supportive-services.yaml
-│                       └── cities/
-│                           └── vacaville/
-│                               ├── _jurisdiction.yaml
-│                               ├── agencies/
-│                               │   └── community-services.yaml
-│                               └── services/
-│                                   ├── senior-services.yaml
-│                                   └── utility-assistance.yaml
-└── website/
-    ├── _config.yml
-    ├── _layouts/
-    │   └── default.html
-    ├── assets/
-    │   ├── css/main.css
-    │   └── js/
-    │       ├── ruleset-viewer.js
-    │       └── validation-engine.js
-    ├── index.html
-    └── demo.html
-```
-
-## Next Steps
-
-1. Set up GitHub Actions for YAML validation
-2. Add browse pages that dynamically load YAML data
-3. Implement search functionality
-4. Add "Edit on GitHub" links to all pages
-5. Deploy to GitHub Pages
+- [ ] **US19**: Provider suggests a program via web form
+  - As a Provider, I want to suggest a program via a web form, so that I can contribute without knowing Git or YAML.
+- [ ] **US20**: Builder queries services via REST API
+  - As a Builder, I want a REST API to query services and rulesets, so that I can integrate without cloning the repository.
