@@ -4,6 +4,10 @@ baseurl: ""
 title: "EligibilityRules.org"
 description: "Open source government eligibility rules"
 
+# Default social preview image (1200x630); a page can override with `image` and `image_alt` front matter.
+og_image: "/assets/img/og-image.jpg"
+og_image_alt: "EligibilityRules.org: machine-readable eligibility rules for public services, beside an illustration of federal, state, county and city buildings linked to a checked document."
+
 plugins:
   - jekyll-sitemap
 
