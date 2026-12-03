@@ -16,6 +16,7 @@ What's next, in priority order. Completed work is recorded in [PLAN.md](PLAN.md)
 - [ ] **US25**: Someone checks the facts automated tools couldn't read
   - As a Provider, I want a list of the unconfirmed facts and where to confirm them, so that a person can close them in one sitting.
   - Done when: each `verification_notes` entry that needs a browser or a phone call (fns.usda.gov, ssa.gov, dhcs.ca.gov, leginfo.legislature.ca.gov, cityofvacaville.gov, Solano County's General Assistance grant) is confirmed or corrected.
+  - Progress: Vacaville Municipal Code Chapter 10.48 confirmed by a person on 2026-12-02 (eCode360); the abandoned-vehicle rule now covers other public property and counts past violations, cited or not.
 - [ ] **US16**: Seeker searches services by keyword
   - As a Seeker, I want to search services by keyword, so that I can find programs without browsing the full hierarchy.
 

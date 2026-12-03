@@ -75,13 +75,17 @@ test('Vacaville meals: 72 asking for lunches passes', () =>
 const vehicle = ruleset('states/california/counties/solano/cities/vacaville/services/vacaville-abandoned-vehicle.yaml');
 const report = (attrs) => engine.validate(vehicle, { city: 'vacaville', parked_on: 'public_street', ...attrs }).failed.length === 0;
 test('Abandoned vehicle: 5 days with no past violation is eligible', () =>
-  assert.strictEqual(report({ days_parked: 5, cited_before: false }), true));
+  assert.strictEqual(report({ days_parked: 5, prior_violation: false }), true));
 test('Abandoned vehicle: 4 days with no past violation is not yet eligible', () =>
-  assert.strictEqual(report({ days_parked: 4, cited_before: false }), false));
+  assert.strictEqual(report({ days_parked: 4, prior_violation: false }), false));
 test('Abandoned vehicle: 3 days after a past violation is eligible', () =>
-  assert.strictEqual(report({ days_parked: 3, cited_before: true }), true));
+  assert.strictEqual(report({ days_parked: 3, prior_violation: true }), true));
 test('Abandoned vehicle: 2 days after a past violation is not yet eligible', () =>
-  assert.strictEqual(report({ days_parked: 2, cited_before: true }), false));
+  assert.strictEqual(report({ days_parked: 2, prior_violation: true }), false));
+test('Abandoned vehicle: other public property counts, private property does not', () => {
+  assert.strictEqual(report({ days_parked: 5, prior_violation: false, parked_on: 'public_property' }), true);
+  assert.strictEqual(report({ days_parked: 5, prior_violation: false, parked_on: 'private_property' }), false);
+});
 
 let failures = 0;
 for (const [name, fn] of cases) {
