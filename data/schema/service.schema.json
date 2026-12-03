@@ -30,7 +30,7 @@
     },
     "service_type": {
       "type": "string",
-      "enum": ["benefit", "permit", "license", "registration", "assistance", "rebate", "exemption"],
+      "enum": ["benefit", "permit", "license", "registration", "assistance", "rebate", "exemption", "service-request"],
       "description": "Type of service"
     },
     "category": {
@@ -61,6 +61,29 @@
       "type": "string",
       "format": "uri",
       "description": "URL to apply for this service"
+    },
+    "process_model": {
+      "type": "object",
+      "description": "The workflow that delivers this service, as a BPMN 2.0 process model",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Public, stable URL of the BPMN 2.0 XML file"
+        },
+        "conforms_to": {
+          "type": "string",
+          "format": "uri",
+          "default": "https://www.omg.org/spec/BPMN/2.0.2/",
+          "description": "Specification the file follows (dcterms:conformsTo)"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Who modelled the workflow and how it relates to the agency's actual process"
+        }
+      }
     },
     "source_urls": {
       "type": "array",

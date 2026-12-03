@@ -1,0 +1,62 @@
+id: vacaville-pothole-streetlight
+name: Report a pothole or streetlight
+jurisdiction_id: vacaville
+agency_id: vacaville-public-works
+service_type: service-request
+category: transportation
+description: |
+  Anyone can report a pothole or a streetlight that is out on a City of Vacaville street.
+  Call the Public Works Maintenance Division at (707) 469-6500.
+source_urls:
+  - https://cityofvacaville.gov/government/public-works/traffic-engineering
+  - https://cityofvacaville.gov/government/public-works/maintenance/sidewalks-curbs-gutters
+  - https://www.cityofvacaville.gov/government/public-works
+last_verified: 2026-12-02
+verification_notes:
+  - >-
+    The Maintenance Division line, (707) 469-6500, is given for potholes on the
+    Sidewalks, Curbs, Gutters page and for streetlights on the Traffic Engineering
+    page. Both were read through a search engine because cityofvacaville.gov
+    refuses automated requests; a person should open them to confirm, and check
+    whether there is an online form.
+  - >-
+    That freeways and on-ramps belong to Caltrans and private roads to their
+    owners is general California practice, not a statement from a City page.
+
+ruleset:
+  service_id: vacaville-pothole-streetlight
+  rules:
+    - id: issue-type
+      key: what_do_you_see
+      operator: in
+      values:
+        - pothole
+        - streetlight_out
+      requirement: required
+      label: A pothole or a streetlight
+      description: |
+        This service is for potholes and streetlights that are out.
+        For other street repairs, call Public Works Maintenance at (707) 469-6500.
+      source_url: https://cityofvacaville.gov/government/public-works/traffic-engineering
+
+    - id: in-vacaville
+      key: city
+      operator: equals
+      value: vacaville
+      requirement: required
+      label: Inside Vacaville
+      description: |
+        The problem must be inside Vacaville city limits.
+        Outside the city, contact the city or county where it is.
+      source_url: https://www.cityofvacaville.gov/government/public-works
+
+    - id: city-street
+      key: street_type
+      operator: equals
+      value: city_street
+      requirement: required
+      label: On a City street
+      description: |
+        The City maintains City streets.
+        Caltrans maintains freeways and on-ramps, and owners maintain private roads and parking lots.
+      source_url: https://cityofvacaville.gov/government/public-works/maintenance/sidewalks-curbs-gutters
