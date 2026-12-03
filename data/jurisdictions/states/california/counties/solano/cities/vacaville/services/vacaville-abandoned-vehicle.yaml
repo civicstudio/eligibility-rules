@@ -1,0 +1,98 @@
+id: vacaville-abandoned-vehicle
+name: Report an abandoned vehicle
+jurisdiction_id: vacaville
+agency_id: vacaville-police-department
+service_type: service-request
+category: transportation
+description: |
+  Anyone can report a vehicle that looks abandoned on a public street in Vacaville.
+  The City can remove a vehicle left on a street for 5 or more days in a row,
+  or 72 hours in a row if the same vehicle has broken this rule before.
+  Report it to the Police Department's Vehicle Abatement line at (707) 449-5283.
+application_url: https://cityofvacaville.gov/government/police-department/contact-us
+source_urls:
+  - https://ecode360.com/VA4679
+  - https://www.codepublishing.com/ca/vacaville/html/Vacaville10/Vacaville1048.html
+  - https://cityofvacaville.gov/government/police-department/contact-us
+  - https://www.cityofvacaville.gov/government/fire-department/fire-department-faq
+last_verified: 2026-12-02
+verification_notes:
+  - >-
+    Vacaville Municipal Code Chapter 10.48 has moved to eCode360
+    (https://ecode360.com/VA4679), which refuses automated requests, and the old
+    codepublishing.com address now only links there. The wording used here,
+    "five (5) or more consecutive days, or in the case of more than one violation
+    of this Chapter per any such vehicle as set forth in Section 10.48.140, for
+    seventy-two (72) or more consecutive hours", comes from a search engine's copy
+    of the old page. A person should open the chapter and confirm the wording and
+    section numbers.
+  - >-
+    The 72-hour limit applies after a prior violation of the chapter by the same
+    vehicle, not after a prior report. The key is cited_before for that reason;
+    the person reporting may not know, so City staff may need to answer it.
+  - >-
+    The Vehicle Abatement line, (707) 449-5283, is listed on the Police
+    Department's contact page and the Fire Department FAQ, read through a search
+    engine because cityofvacaville.gov refuses automated requests. A person should
+    confirm it, and whether reports can also be made online.
+  - >-
+    The private-property note cites California Vehicle Code 22658, and the
+    freeway note follows CHP's role on state highways; neither was re-read for
+    this check because leginfo.legislature.ca.gov refuses automated requests.
+
+ruleset:
+  service_id: vacaville-abandoned-vehicle
+  rules:
+    - id: in-vacaville
+      key: city
+      operator: equals
+      value: vacaville
+      requirement: required
+      label: Inside Vacaville
+      description: |
+        The vehicle must be inside Vacaville city limits.
+        Outside the city, contact the city or county where it is parked.
+      source_url: https://ecode360.com/VA4679
+
+    - id: public-street
+      key: parked_on
+      operator: equals
+      value: public_street
+      requirement: required
+      label: On a public street
+      description: |
+        The vehicle must be on a public street.
+        On private property, the property owner arranges its removal.
+        On a freeway or on-ramp, report it to the California Highway Patrol.
+      source_url: https://ecode360.com/VA4679
+
+    - id: parked-72-hours
+      key: days_parked
+      operator: greater_than_or_equal
+      value: 3
+      unit: days
+      requirement: required
+      label: Parked at least 72 hours
+      description: |
+        The vehicle must have been parked in the same place for at least 72 hours in a row.
+        If it is still there after that, please report it again.
+      source_url: https://ecode360.com/VA4679
+
+    - id: parked-long-enough
+      key: days_parked
+      operator: greater_than_or_equal
+      value: 5
+      unit: days
+      requirement: required
+      label: Parked 5 days, or 72 hours after a past violation
+      description: |
+        The vehicle must have been parked in the same place for 5 days in a row.
+        If the same vehicle has broken this rule before, 72 hours is enough.
+        If it is still there after 5 days, please report it again.
+      source_url: https://ecode360.com/VA4679
+      any_of:
+        - id: cited-before
+          key: cited_before
+          operator: equals
+          value: true
+          description: The same vehicle has broken this rule before

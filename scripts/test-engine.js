@@ -71,6 +71,18 @@ test('Vacaville meals: age 60 rule only applies to people asking for lunches', (
 test('Vacaville meals: 72 asking for lunches passes', () =>
   assert.strictEqual(outcome(meals, 'congregate-meals', { age: 72, service_requested: 'congregate_meals' }), 'pass'));
 
+// Vacaville 10.48: 5 days, or 72 hours after a past violation, written as two required rules.
+const vehicle = ruleset('states/california/counties/solano/cities/vacaville/services/vacaville-abandoned-vehicle.yaml');
+const report = (attrs) => engine.validate(vehicle, { city: 'vacaville', parked_on: 'public_street', ...attrs }).failed.length === 0;
+test('Abandoned vehicle: 5 days with no past violation is eligible', () =>
+  assert.strictEqual(report({ days_parked: 5, cited_before: false }), true));
+test('Abandoned vehicle: 4 days with no past violation is not yet eligible', () =>
+  assert.strictEqual(report({ days_parked: 4, cited_before: false }), false));
+test('Abandoned vehicle: 3 days after a past violation is eligible', () =>
+  assert.strictEqual(report({ days_parked: 3, cited_before: true }), true));
+test('Abandoned vehicle: 2 days after a past violation is not yet eligible', () =>
+  assert.strictEqual(report({ days_parked: 2, cited_before: true }), false));
+
 let failures = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log(`  ok   ${name}`); }
