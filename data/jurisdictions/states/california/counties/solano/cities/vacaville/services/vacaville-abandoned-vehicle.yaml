@@ -12,6 +12,7 @@ description: |
   Report it to the Police Department's Vehicle Abatement line at (707) 449-5283.
 application_url: https://cityofvacaville.gov/government/police-department/contact-us
 source_urls:
+  - https://ecode360.com/48408801#48408802
   - https://ecode360.com/VA4679
   - https://www.codepublishing.com/ca/vacaville/html/Vacaville10/Vacaville1048.html
   - https://cityofvacaville.gov/government/police-department/contact-us
@@ -21,8 +22,8 @@ verification_notes:
   - >-
     The abandoned-vehicle definition was confirmed by a person on 2026-12-02 from
     Vacaville Municipal Code section 10.48.010(B)(1) on eCode360 (code current to
-    2026-08-25). The rule links to the chapter page, because eCode360 refuses
-    automated requests and its section links could not be checked.
+    2026-08-25). The rules link to that section; eCode360 refuses automated
+    requests, so the link was supplied by the person who read it.
   - >-
     The Vehicle Abatement line, (707) 449-5283, is listed on the Police
     Department's contact page and the Fire Department FAQ, read through a search
@@ -41,7 +42,7 @@ ruleset:
       description: |
         The vehicle must be inside Vacaville city limits.
         Outside the city, contact the city or county where it is parked.
-      source_url: https://ecode360.com/VA4679
+      source_url: https://ecode360.com/48408801#48408802
 
     - id: public-street
       key: parked_on
@@ -54,7 +55,7 @@ ruleset:
       description: |
         The vehicle must be on a street, alley or other public property.
         For a wrecked or broken-down vehicle on private property, the City has a separate process with notice and a hearing; call the same line to ask.
-      source_url: https://ecode360.com/VA4679
+      source_url: https://ecode360.com/48408801#48408802
 
     - id: parked-72-hours
       key: days_parked
@@ -66,7 +67,7 @@ ruleset:
       description: |
         The vehicle must have been parked in the same place for at least 72 hours in a row.
         If it is still there after that, please report it again.
-      source_url: https://ecode360.com/VA4679
+      source_url: https://ecode360.com/48408801#48408802
 
     - id: parked-long-enough
       key: days_parked
@@ -79,7 +80,7 @@ ruleset:
         The vehicle must have been parked in the same place for 5 days in a row.
         If the same vehicle has broken this rule before, 72 hours is enough.
         If it is still there after 5 days, please report it again.
-      source_url: https://ecode360.com/VA4679
+      source_url: https://ecode360.com/48408801#48408802
       any_of:
         - id: prior-violation
           key: prior_violation
