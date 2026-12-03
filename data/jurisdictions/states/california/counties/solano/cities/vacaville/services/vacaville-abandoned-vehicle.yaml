@@ -5,9 +5,10 @@ agency_id: vacaville-police-department
 service_type: service-request
 category: transportation
 description: |
-  Anyone can report a vehicle that looks abandoned on a public street in Vacaville.
-  The City can remove a vehicle left on a street for 5 or more days in a row,
+  Anyone can report a vehicle that looks abandoned on a street or other public property in Vacaville.
+  A vehicle counts as abandoned when it has been left there for 5 or more days in a row,
   or 72 hours in a row if the same vehicle has broken this rule before.
+  A registered, working vehicle is not abandoned if its owner told the City in advance that they are on vacation or away on military duty.
   Report it to the Police Department's Vehicle Abatement line at (707) 449-5283.
 application_url: https://cityofvacaville.gov/government/police-department/contact-us
 source_urls:
@@ -18,27 +19,15 @@ source_urls:
 last_verified: 2026-12-02
 verification_notes:
   - >-
-    Vacaville Municipal Code Chapter 10.48 has moved to eCode360
-    (https://ecode360.com/VA4679), which refuses automated requests, and the old
-    codepublishing.com address now only links there. The wording used here,
-    "five (5) or more consecutive days, or in the case of more than one violation
-    of this Chapter per any such vehicle as set forth in Section 10.48.140, for
-    seventy-two (72) or more consecutive hours", comes from a search engine's copy
-    of the old page. A person should open the chapter and confirm the wording and
-    section numbers.
-  - >-
-    The 72-hour limit applies after a prior violation of the chapter by the same
-    vehicle, not after a prior report. The key is cited_before for that reason;
-    the person reporting may not know, so City staff may need to answer it.
+    The abandoned-vehicle definition was confirmed by a person on 2026-12-02 from
+    Vacaville Municipal Code section 10.48.010(B)(1) on eCode360 (code current to
+    2026-08-25). The rule links to the chapter page, because eCode360 refuses
+    automated requests and its section links could not be checked.
   - >-
     The Vehicle Abatement line, (707) 449-5283, is listed on the Police
     Department's contact page and the Fire Department FAQ, read through a search
     engine because cityofvacaville.gov refuses automated requests. A person should
     confirm it, and whether reports can also be made online.
-  - >-
-    The private-property note cites California Vehicle Code 22658, and the
-    freeway note follows CHP's role on state highways; neither was re-read for
-    this check because leginfo.legislature.ca.gov refuses automated requests.
 
 ruleset:
   service_id: vacaville-abandoned-vehicle
@@ -56,14 +45,15 @@ ruleset:
 
     - id: public-street
       key: parked_on
-      operator: equals
-      value: public_street
+      operator: in
+      values:
+        - public_street
+        - public_property
       requirement: required
-      label: On a public street
+      label: On a street or other public property
       description: |
-        The vehicle must be on a public street.
-        On private property, the property owner arranges its removal.
-        On a freeway or on-ramp, report it to the California Highway Patrol.
+        The vehicle must be on a street, alley or other public property.
+        For a wrecked or broken-down vehicle on private property, the City has a separate process with notice and a hearing; call the same line to ask.
       source_url: https://ecode360.com/VA4679
 
     - id: parked-72-hours
@@ -91,8 +81,8 @@ ruleset:
         If it is still there after 5 days, please report it again.
       source_url: https://ecode360.com/VA4679
       any_of:
-        - id: cited-before
-          key: cited_before
+        - id: prior-violation
+          key: prior_violation
           operator: equals
           value: true
-          description: The same vehicle has broken this rule before
+          description: The same vehicle has broken this rule before (it does not need to have been cited)
